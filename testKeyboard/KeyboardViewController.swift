@@ -58,6 +58,27 @@ private enum SharedKeyboardSettings {
     }
 }
 
+fileprivate enum KeyboardMetrics {
+    static let outerInset: CGFloat = 6
+    static let rowSpacing: CGFloat = 5
+    static let keySpacing: CGFloat = 5
+    static let keyCornerRadius: CGFloat = 10
+    static let keyShadowOffset = CGSize(width: 0, height: 1)
+    static let keyShadowOpacity: Float = 0.12
+    static let keyShadowRadius: CGFloat = 0.8
+}
+
+fileprivate enum KeyboardAppearance {
+    static let background = UIColor.systemGray5
+    static let characterKey = UIColor.systemBackground
+    static let pressedCharacterKey = UIColor.systemGray5
+    static let systemKey = UIColor.systemGray3
+    static let pressedSystemKey = UIColor.systemGray2
+    static let activeFunctionKey = UIColor.systemBlue.withAlphaComponent(0.9)
+    static let primaryText = UIColor.label
+    static let secondaryText = UIColor.secondaryLabel.withAlphaComponent(0.6)
+}
+
 extension KeyCap {
     static func emptyKey() -> KeyCap {
         let key = KeyCap(defaultCharacter: "", keyType: .custom {})
@@ -159,6 +180,25 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
     private var lastDirection: String?
     private var lastMoveAmount: Int?
     private var accumulatedTranslation: CGFloat = 0  // 누적 이동 거리
+
+    private func defaultBackgroundColor() -> UIColor {
+        switch keyType {
+        case .character, .space:
+            return KeyboardAppearance.characterKey
+        case .backspace, .switchKeyPad, .function, .custom(_):
+            return KeyboardAppearance.systemKey
+        }
+    }
+
+    private func pressedBackgroundColor() -> UIColor {
+        switch keyType {
+        case .character, .space:
+            return KeyboardAppearance.pressedCharacterKey
+        case .backspace, .switchKeyPad, .function, .custom(_):
+            return KeyboardAppearance.pressedSystemKey
+        }
+    }
+
     private func setupButton() {
         switch keyType {
         case .character, .custom(_):
@@ -172,7 +212,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         case .function:
             self.setTitle("⌥", for: .normal)
         }
-        self.backgroundColor = .systemGray2
+        self.backgroundColor = defaultBackgroundColor()
         self.translatesAutoresizingMaskIntoConstraints = false
         setupSlideLabels()
         self.addTarget(self, action: #selector(keyPressed), for: .touchUpInside)
@@ -183,32 +223,21 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         setupLongPressGesture()
     }
     @objc private func touchDown() {
-        self.backgroundColor = .systemGray4 // 터치 시 색상
+        self.backgroundColor = pressedBackgroundColor()
     }
 
     @objc private func touchUp() {
         switch keyType {
-        case .backspace:
-            self.backgroundColor = .systemGray2 // 백스페이스 버튼의 기본 색상
-        case .space:
-            self.backgroundColor = .white // 스페이스 버튼의 기본 색상
-        case .switchKeyPad:
-            self.backgroundColor = .systemGray2
-        case .custom(_):
-            self.backgroundColor = .systemGray2 // 커스텀 버튼의 기본 색상
         case .function:
             guard let keyboardVC = findKeyboardViewController() else { return }
             if keyboardVC.isFunctionMode == true {
-                self.backgroundColor = .systemBlue
+                self.backgroundColor = KeyboardAppearance.activeFunctionKey
             } else {
-                self.backgroundColor = .systemGray2
+                self.backgroundColor = defaultBackgroundColor()
             }
-            
         default:
-            self.backgroundColor = .white// 일반 문자 버튼의 기본 색상
-            
+            self.backgroundColor = defaultBackgroundColor()
         }
-        
     }
     private func setupSlideLabels() {
            slideUpLabel = createSlideLabel(with: slideUpCharacter)
@@ -227,8 +256,8 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
            let label = UILabel()
            label.text = text
            label.textAlignment = .center
-           label.font = UIFont.systemFont(ofSize: 12)
-           label.textColor = UIColor.gray.withAlphaComponent(0.5)
+           label.font = UIFont.systemFont(ofSize: 12, weight: .medium)
+           label.textColor = KeyboardAppearance.secondaryText
            label.adjustsFontSizeToFitWidth = true
            label.minimumScaleFactor = 0.5
            label.translatesAutoresizingMaskIntoConstraints = true
@@ -237,10 +266,10 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
 
     override func layoutSubviews() {
             super.layoutSubviews()
-            slideUpLabel.frame = CGRect(x: bounds.midX - 10, y: -4, width: 20, height: 20)
-            slideDownLabel.frame = CGRect(x: bounds.midX - 10, y: bounds.height-17, width: 20, height: 20)
-            slideLeftLabel.frame = CGRect(x: 5, y: bounds.midY - 10, width: 20, height: 20)
-            slideRightLabel.frame = CGRect(x: bounds.width-23, y: bounds.midY - 10, width: 20, height: 20)
+            slideUpLabel.frame = CGRect(x: bounds.midX - 14, y: -2, width: 28, height: 18)
+            slideDownLabel.frame = CGRect(x: bounds.midX - 14, y: bounds.height - 16, width: 28, height: 18)
+            slideLeftLabel.frame = CGRect(x: 4, y: bounds.midY - 9, width: 28, height: 18)
+            slideRightLabel.frame = CGRect(x: bounds.width - 32, y: bounds.midY - 9, width: 28, height: 18)
         }
     
     private func setupDragGesture() {
@@ -572,20 +601,25 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         if let char = character {
             if temporaryLabel == nil {
                 temporaryLabel = UILabel()
-                temporaryLabel?.font = UIFont.systemFont(ofSize: 22)
+                temporaryLabel?.font = UIFont.systemFont(ofSize: 18, weight: .semibold)
                 temporaryLabel?.textAlignment = .center
-                temporaryLabel?.backgroundColor = UIColor.white.withAlphaComponent(1)
-                temporaryLabel?.layer.cornerRadius = 5
+                temporaryLabel?.textColor = KeyboardAppearance.primaryText
+                temporaryLabel?.backgroundColor = KeyboardAppearance.characterKey
+                temporaryLabel?.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
                 temporaryLabel?.layer.masksToBounds = true
                 addSubview(temporaryLabel!)
             }
 
             temporaryLabel?.text = char
+            let measuredWidth = (char as NSString).size(withAttributes: [
+                .font: UIFont.systemFont(ofSize: 18, weight: .semibold)
+            ]).width
+            let labelWidth = min(max(40, measuredWidth + 18), 96)
             temporaryLabel?.frame = CGRect(
-                x: self.bounds.midX - 20,
+                x: self.bounds.midX - (labelWidth / 2),
                 y: self.bounds.minY - 0,
-                width: 40,
-                height: 40
+                width: labelWidth,
+                height: 36
             )
             temporaryLabel?.isHidden = false
         }
@@ -859,9 +893,9 @@ class KeyboardViewController: UIInputViewController {
 
        func updateFunctionButtonAppearance() {
            if isFunctionMode {
-               functionButton.backgroundColor = .systemBlue // 펑션 모드 활성화 시 색상
+               functionButton.backgroundColor = KeyboardAppearance.activeFunctionKey
            } else {
-               functionButton.backgroundColor = .systemGray2 // 펑션 모드 비활성화 시 색상
+               functionButton.backgroundColor = KeyboardAppearance.systemKey
            }
        }
 
@@ -1038,7 +1072,7 @@ class KeyboardViewController: UIInputViewController {
                    KeyCap(defaultCharacter: "ㅅ", slideUpCharacter: "ㅆ", slideDownCharacter: "2",
                           slideLeftCharacter: "1", slideRightCharacter: "3"),
                    KeyCap(defaultCharacter: "ㅇ",
-                          slideUpCharacter: "💩",
+                          slideUpCharacter: "-",
                           slideDownCharacter: "5",
                           slideLeftCharacter: "4", slideRightCharacter: "6"),
                    KeyCap(defaultCharacter: "ㅡ",
@@ -1092,18 +1126,19 @@ class KeyboardViewController: UIInputViewController {
         stackView.axis = .vertical
         stackView.distribution = .fillEqually
         stackView.alignment = .fill
-        stackView.spacing = 2 // 간격을 줄임
+        stackView.spacing = KeyboardMetrics.rowSpacing
         stackView.translatesAutoresizingMaskIntoConstraints = false
+        view.backgroundColor = KeyboardAppearance.background
         view.addSubview(stackView)
 
         let keyboardHeight: CGFloat = 240
         view.heightAnchor.constraint(equalToConstant: keyboardHeight).isActive = true
 
         NSLayoutConstraint.activate([
-            stackView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: 5),
-            stackView.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -5),
-            stackView.topAnchor.constraint(equalTo: view.topAnchor, constant: 5),
-            stackView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -5)
+            stackView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: KeyboardMetrics.outerInset),
+            stackView.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -KeyboardMetrics.outerInset),
+            stackView.topAnchor.constraint(equalTo: view.topAnchor, constant: KeyboardMetrics.outerInset),
+            stackView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -KeyboardMetrics.outerInset)
         ])
 
         if isNumberPad {
@@ -1131,8 +1166,8 @@ class KeyboardViewController: UIInputViewController {
                 rowStack.axis = .horizontal
                 rowStack.distribution = .fillEqually
                 rowStack.alignment = .fill
-                rowStack.spacing = 3
-                rowStack.layoutMargins = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: 4)
+                rowStack.spacing = KeyboardMetrics.keySpacing
+                rowStack.layoutMargins = UIEdgeInsets(top: 0, left: KeyboardMetrics.outerInset, bottom: 0, right: KeyboardMetrics.outerInset)
                 rowStack.isLayoutMarginsRelativeArrangement = true
                 stackView.addArrangedSubview(rowStack)
             if row == 0 {
@@ -1151,7 +1186,7 @@ class KeyboardViewController: UIInputViewController {
                             
                             // 빈 버튼 높이 및 너비 제약 조건 추가
                             emptyButton.heightAnchor.constraint(equalTo: rowStack.heightAnchor).isActive = true
-                            emptyButton.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: emptyButtonWidthMultiplier).isActive = true
+                            emptyButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: emptyButtonWidthMultiplier).isActive = true
                         } else {
                             let keyType: KeyCap.KeyType = defaultChar == "⌫" ? .backspace : .character
                             let button = KeyCap(
@@ -1165,7 +1200,7 @@ class KeyboardViewController: UIInputViewController {
                             
                             // 버튼 높이 및 너비 제약 조건 추가
                             button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.9).isActive = true
-                            button.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: buttonWidthMultiplier).isActive = true
+                            button.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: buttonWidthMultiplier).isActive = true
                         }
                     }
                 }
@@ -1188,8 +1223,8 @@ class KeyboardViewController: UIInputViewController {
             rowStack.axis = .horizontal
             rowStack.distribution = .fillEqually
             rowStack.alignment = .fill
-            rowStack.spacing = 3 // 간격을 줄임
-            rowStack.layoutMargins = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: 4) // 원하는 여백으로 변경
+            rowStack.spacing = KeyboardMetrics.keySpacing
+            rowStack.layoutMargins = UIEdgeInsets(top: 0, left: KeyboardMetrics.outerInset, bottom: 0, right: KeyboardMetrics.outerInset)
             rowStack.isLayoutMarginsRelativeArrangement = true
             stackView.addArrangedSubview(rowStack)
 
@@ -1210,7 +1245,7 @@ class KeyboardViewController: UIInputViewController {
                 let heightMultiplier: CGFloat = 1 / CGFloat(numberOfRows + 1)
                 let widthMultiplier: CGFloat = colIndex == 3 ? 1 / 5 : 1 / 4
                 button.heightAnchor.constraint(equalTo: stackView.heightAnchor, multiplier: heightMultiplier).isActive = true
-                button.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: widthMultiplier).isActive = true
+                button.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: widthMultiplier).isActive = true
             }
         }
 
@@ -1218,8 +1253,8 @@ class KeyboardViewController: UIInputViewController {
         lastRowStack.axis = .horizontal
         lastRowStack.distribution = .fillEqually
         lastRowStack.alignment = .fill
-        lastRowStack.spacing = 3 // 간격을 줄임
-        lastRowStack.layoutMargins = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: 4) // 원하는 여백으로 변경
+        lastRowStack.spacing = KeyboardMetrics.keySpacing
+        lastRowStack.layoutMargins = UIEdgeInsets(top: 0, left: KeyboardMetrics.outerInset, bottom: 0, right: KeyboardMetrics.outerInset)
         lastRowStack.isLayoutMarginsRelativeArrangement = true
         stackView.addArrangedSubview(lastRowStack)
 
@@ -1237,8 +1272,8 @@ class KeyboardViewController: UIInputViewController {
             rowStack.axis = .horizontal
             rowStack.distribution = .fillEqually
             rowStack.alignment = .fill
-            rowStack.spacing = 3 // 간격을 줄임
-            rowStack.layoutMargins = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: 4) // 원하는 여백으로 변경
+            rowStack.spacing = KeyboardMetrics.keySpacing
+            rowStack.layoutMargins = UIEdgeInsets(top: 0, left: KeyboardMetrics.outerInset, bottom: 0, right: KeyboardMetrics.outerInset)
             rowStack.isLayoutMarginsRelativeArrangement = true
             stackView.addArrangedSubview(rowStack)
 
@@ -1254,7 +1289,7 @@ class KeyboardViewController: UIInputViewController {
                     let heightMultiplier: CGFloat = 1 / CGFloat(numberOfRows)
                     let widthMultiplier: CGFloat = col == 3 ? 1 / 5 : 1 / 4
                     button.heightAnchor.constraint(equalTo: stackView.heightAnchor, multiplier: heightMultiplier).isActive = true
-                    button.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: widthMultiplier).isActive = true
+                    button.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: widthMultiplier).isActive = true
                 }
             }
         }
@@ -1262,8 +1297,7 @@ class KeyboardViewController: UIInputViewController {
 
 
     func addLastRowButtons(to rowStack: UIStackView, stackView: UIStackView) {
-        // Add rowStack to stackView with equal height constraint
-        stackView.addArrangedSubview(rowStack)
+        // The last row is already attached by the caller.
         rowStack.distribution = .fill
         rowStack.heightAnchor.constraint(equalTo: stackView.heightAnchor, multiplier: 1 / 5.18).isActive = true
         
@@ -1274,54 +1308,55 @@ class KeyboardViewController: UIInputViewController {
                                           
                 setupButtonAppearance(button: numberPadButton)
                 rowStack.addArrangedSubview(numberPadButton)
-                let commandWidthMultiplier: CGFloat = needsInputModeSwitchKey ? 14 / 105.5 : 24 / 105.5
-                numberPadButton.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: commandWidthMultiplier).isActive = true
-                numberPadButton.backgroundColor = .systemGray2
+                let commandWidthMultiplier: CGFloat = needsInputModeSwitchKey ? 9 / 100 : 12 / 100
+                numberPadButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: commandWidthMultiplier).isActive = true
+                numberPadButton.backgroundColor = KeyboardAppearance.systemKey
                 continue
             } else if col == 1 {
                 if needsInputModeSwitchKey {
                     let nextKeyboardButton = makeNextKeyboardButton()
                     rowStack.addArrangedSubview(nextKeyboardButton)
-                    nextKeyboardButton.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: 10 / 105.5).isActive = true
+                    nextKeyboardButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: 8 / 100).isActive = true
                 }
                 continue
             } else if col == 2 {
                 let spaceButton = KeyCap(defaultCharacter: " ", keyType: .space)
                 spaceButton.setTitle("space", for: .normal)
                 rowStack.addArrangedSubview(spaceButton)
-                spaceButton.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: 45 / 100).isActive = true
-                spaceButton.backgroundColor = .white
-                spaceButton.layer.cornerRadius = 5
-                spaceButton.setTitleColor(.black, for: .normal)
-                spaceButton.setTitleColor(.black, for: .highlighted)
+                let spaceWidthMultiplier: CGFloat = needsInputModeSwitchKey ? 45 / 100 : 50 / 100
+                spaceButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: spaceWidthMultiplier).isActive = true
+                spaceButton.backgroundColor = KeyboardAppearance.characterKey
+                spaceButton.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
+                spaceButton.setTitleColor(KeyboardAppearance.primaryText, for: .normal)
+                spaceButton.setTitleColor(KeyboardAppearance.primaryText, for: .highlighted)
                 spaceButton.titleLabel?.font = .systemFont(ofSize: 16)
                 spaceButton.layer.shadowColor = UIColor.black.cgColor
-                spaceButton.layer.shadowOffset = CGSize(width: 0, height: 1)
-                spaceButton.layer.shadowOpacity = 0.5
-                spaceButton.layer.shadowRadius = 0
+                spaceButton.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
+                spaceButton.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
+                spaceButton.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
                 continue
             } else if col == 3 {
                     functionButton.removeTarget(self, action: #selector(handleFunctionKey), for: .touchUpInside)
                     functionButton.addTarget(self, action: #selector(handleFunctionKey), for: .touchUpInside)
                     setupButtonAppearance(button: functionButton)
                     rowStack.addArrangedSubview(functionButton)
-                    functionButton.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: 10 / 105.5).isActive = true
-                functionButton.backgroundColor = .systemGray2
+                    functionButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: 8 / 100).isActive = true
+                updateFunctionButtonAppearance()
                                 continue
             }else if col == 4 {
                 let returnButton = KeyCap(defaultCharacter: "\n", keyType: .custom(handleReturn))
                 returnButton.setTitle("return", for: .normal)
-                returnButton.backgroundColor = .systemGray2
-                returnButton.layer.cornerRadius = 5
+                returnButton.backgroundColor = KeyboardAppearance.systemKey
+                returnButton.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
                 returnButton.titleLabel?.font = .systemFont(ofSize: 15)
-                returnButton.setTitleColor(.black, for: .normal)
-                returnButton.setTitleColor(.black, for: .highlighted)
+                returnButton.setTitleColor(KeyboardAppearance.primaryText, for: .normal)
+                returnButton.setTitleColor(KeyboardAppearance.primaryText, for: .highlighted)
                 returnButton.layer.shadowColor = UIColor.black.cgColor
-                returnButton.layer.shadowOffset = CGSize(width: 0, height: 1)
-                returnButton.layer.shadowOpacity = 0.5
-                returnButton.layer.shadowRadius = 0
+                returnButton.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
+                returnButton.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
+                returnButton.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
                 rowStack.addArrangedSubview(returnButton)
-                returnButton.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: 22 / 105.5).isActive = true
+                returnButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: 22 / 100).isActive = true
                 continue
             }
             
@@ -1336,13 +1371,13 @@ class KeyboardViewController: UIInputViewController {
         let button = UIButton(type: .system)
         button.translatesAutoresizingMaskIntoConstraints = false
         button.setTitle("🌐", for: .normal)
-        button.setTitleColor(.black, for: .normal)
-        button.backgroundColor = .systemGray2
-        button.layer.cornerRadius = 5
+        button.setTitleColor(KeyboardAppearance.primaryText, for: .normal)
+        button.backgroundColor = KeyboardAppearance.systemKey
+        button.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
         button.layer.shadowColor = UIColor.black.cgColor
-        button.layer.shadowOffset = CGSize(width: 0, height: 1)
-        button.layer.shadowOpacity = 0.5
-        button.layer.shadowRadius = 0
+        button.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
+        button.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
+        button.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
         button.titleLabel?.font = .systemFont(ofSize: 18)
         button.accessibilityLabel = "다음 키보드"
         button.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
@@ -1350,19 +1385,20 @@ class KeyboardViewController: UIInputViewController {
     }
 
     func setupButtonAppearance(button: KeyCap) {
-        if button.keyType == .backspace {
-                button.backgroundColor = .systemGray2
-            } else {
-                button.backgroundColor = .white
-            }
+        switch button.keyType {
+        case .backspace, .switchKeyPad, .function, .custom(_):
+            button.backgroundColor = KeyboardAppearance.systemKey
+        case .character, .space:
+            button.backgroundColor = KeyboardAppearance.characterKey
+        }
             
-        button.layer.cornerRadius = 5
-        button.setTitleColor(.black, for: .normal)
-        button.setTitleColor(.black, for: .highlighted)
+        button.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
+        button.setTitleColor(KeyboardAppearance.primaryText, for: .normal)
+        button.setTitleColor(KeyboardAppearance.primaryText, for: .highlighted)
         button.layer.shadowColor = UIColor.black.cgColor
-        button.layer.shadowOffset = CGSize(width: 0, height: 1)
-        button.layer.shadowOpacity = 0.5
-        button.layer.shadowRadius = 0
+        button.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
+        button.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
+        button.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
         button.titleLabel?.adjustsFontSizeToFitWidth = true
         button.titleLabel?.minimumScaleFactor = 0.35
