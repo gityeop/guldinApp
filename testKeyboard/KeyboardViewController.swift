@@ -1194,7 +1194,6 @@ class KeyboardViewController: UIInputViewController {
         ]
         
         let numberOfRows = 4
-        let buttonHeightMultiplier: CGFloat = 1 / CGFloat(numberOfRows) // 각 버튼의 높이를 stackView 높이에 대한 비율로 설정
         for row in 0..<numberOfRows {
                 let rowStack = UIStackView()
                 configureRowStack(rowStack)
@@ -1202,8 +1201,6 @@ class KeyboardViewController: UIInputViewController {
             if row == 0 {
                 rowStack.topAnchor.constraint(equalTo: stackView.topAnchor, constant: 5).isActive = true // 위쪽 마진 추가
             }
-                // rowStack의 높이 제약 조건 추가
-                rowStack.heightAnchor.constraint(equalTo: stackView.heightAnchor, multiplier: buttonHeightMultiplier).isActive = true
 
                 if row == numberOfRows - 1 {
                     addLastRowButtons(to: rowStack, stackView: stackView)
@@ -1265,8 +1262,7 @@ class KeyboardViewController: UIInputViewController {
                 rowStack.addArrangedSubview(button)
                 rowViews.append(button)
 
-                let heightMultiplier: CGFloat = 1 / CGFloat(numberOfRows + 1)
-                button.heightAnchor.constraint(equalTo: stackView.heightAnchor, multiplier: heightMultiplier).isActive = true
+                button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.92).isActive = true
             }
             applyWidthWeights(rowViews, weights: [1, 1, 1, 0.8])
         }
@@ -1299,8 +1295,7 @@ class KeyboardViewController: UIInputViewController {
                     rowStack.addArrangedSubview(button)
                     rowViews.append(button)
 
-                    let heightMultiplier: CGFloat = 1 / CGFloat(numberOfRows)
-                    button.heightAnchor.constraint(equalTo: stackView.heightAnchor, multiplier: heightMultiplier).isActive = true
+                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.92).isActive = true
                 }
                 applyWidthWeights(rowViews, weights: [1, 1, 1, 0.8])
             }
@@ -1311,7 +1306,6 @@ class KeyboardViewController: UIInputViewController {
     func addLastRowButtons(to rowStack: UIStackView, stackView: UIStackView) {
         // The last row is already attached by the caller.
         rowStack.distribution = .fill
-        rowStack.heightAnchor.constraint(equalTo: stackView.heightAnchor, multiplier: 1 / 5.18).isActive = true
         var rowViews: [UIView] = []
         var rowWeights: [CGFloat] = []
         
