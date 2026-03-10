@@ -2,6 +2,62 @@ import UIKit
 import CoreHaptics
 import SwiftUI
 
+private struct CustomKeySlotSettings: Codable {
+    var tap: String
+    var up: String
+    var down: String
+    var left: String
+
+    static let upperDefault = CustomKeySlotSettings(
+        tap: "😘",
+        up: "🥰",
+        down: "💤",
+        left: "😍"
+    )
+
+    static let lowerDefault = CustomKeySlotSettings(
+        tap: "🤓",
+        up: "💨",
+        down: "🥺",
+        left: "🥹"
+    )
+}
+
+private struct CustomKeySettings: Codable {
+    var upper: CustomKeySlotSettings
+    var lower: CustomKeySlotSettings
+
+    static let `default` = CustomKeySettings(
+        upper: .upperDefault,
+        lower: .lowerDefault
+    )
+}
+
+private enum SharedKeyboardSettings {
+    private static let pasteboardName = UIPasteboard.Name("practice101.guldin1.customEmojiKey")
+    private static let pasteboardType = "practice101.guldin1.customEmojiKey.settings"
+
+    static func loadCustomKeySettings() -> CustomKeySettings {
+        guard let pasteboard = UIPasteboard(name: pasteboardName, create: false),
+              let data = pasteboard.data(forPasteboardType: pasteboardType) else {
+            return .default
+        }
+
+        if let settings = try? JSONDecoder().decode(CustomKeySettings.self, from: data) {
+            return settings
+        }
+
+        if let legacyUpperKey = try? JSONDecoder().decode(CustomKeySlotSettings.self, from: data) {
+            return CustomKeySettings(
+                upper: legacyUpperKey,
+                lower: .lowerDefault
+            )
+        }
+
+        return .default
+    }
+}
+
 extension KeyCap {
     static func emptyKey() -> KeyCap {
         let key = KeyCap(defaultCharacter: "", keyType: .custom {})
@@ -43,6 +99,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
     var slideDownLeftCharacter: String?
     var slideLeftRightCharacter: String?
     var slideRightLeftCharacter: String?
+    var insertsLiteralText: Bool
     var keyType: KeyType
     private var deleteTimer: Timer?
     var currentHangul: HangulMaker?
@@ -55,7 +112,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
     }
     weak var delegate: KeyboardViewControllerDelegate?
     
-    init(defaultCharacter: String, slideUpCharacter: String? = nil, slideDownCharacter: String? = nil, slideLeftCharacter: String? = nil, slideRightCharacter: String? = nil,slideUpRightCharacter: String? = nil, slideDownLeftCharacter: String? = nil, slideLeftRightCharacter: String? = nil, slideRightLeftCharacter: String? = nil, keyType: KeyType = .character) {
+    init(defaultCharacter: String, slideUpCharacter: String? = nil, slideDownCharacter: String? = nil, slideLeftCharacter: String? = nil, slideRightCharacter: String? = nil,slideUpRightCharacter: String? = nil, slideDownLeftCharacter: String? = nil, slideLeftRightCharacter: String? = nil, slideRightLeftCharacter: String? = nil, insertsLiteralText: Bool = false, keyType: KeyType = .character) {
         self.defaultCharacter = defaultCharacter
         self.slideUpCharacter = slideUpCharacter
         self.slideDownCharacter = slideDownCharacter
@@ -65,7 +122,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         self.slideDownLeftCharacter = slideDownLeftCharacter
         self.slideLeftRightCharacter = slideLeftRightCharacter
         self.slideRightLeftCharacter = slideRightLeftCharacter
-
+        self.insertsLiteralText = insertsLiteralText
         self.keyType = keyType
         super.init(frame: .zero)
         self.setupButton()
@@ -81,6 +138,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         self.slideDownLeftCharacter = nil
         self.slideLeftRightCharacter = nil
         self.slideRightLeftCharacter = nil
+        self.insertsLiteralText = false
         self.keyType = .character
         super.init(coder: coder)
         self.setupButton()
@@ -171,6 +229,8 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
            label.textAlignment = .center
            label.font = UIFont.systemFont(ofSize: 12)
            label.textColor = UIColor.gray.withAlphaComponent(0.5)
+           label.adjustsFontSizeToFitWidth = true
+           label.minimumScaleFactor = 0.5
            label.translatesAutoresizingMaskIntoConstraints = true
            return label
        }
@@ -426,7 +486,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         }
 
         if let character = characterToInsert, !hasInsertedText {
-            insertText(character)
+            insertConfiguredText(character)
             hasInsertedText = true
             lastCharacter = character
             showSlideCharacterLabel(character: character)
@@ -452,7 +512,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         }
 
         if let character = characterToInsert, !hasInsertedText {
-            insertText(character)
+            insertConfiguredText(character)
             hasInsertedText = true
             lastCharacter = character
             showSlideCharacterLabel(character: character)
@@ -541,8 +601,8 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
 
         switch keyType {
         case .character:
-            insertText(defaultCharacter)
-            delegate?.updateDecomposableState(isDecomposable: true)
+            insertConfiguredText(defaultCharacter)
+            delegate?.updateDecomposableState(isDecomposable: !insertsLiteralText)
         case .backspace:
             deleteText()
         case .space:
@@ -562,6 +622,14 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
                 keyboardVC.functionButton.backgroundColor = .systemGray2
             }
         hideSlideCharacter()
+    }
+
+    private func insertConfiguredText(_ text: String) {
+        if insertsLiteralText {
+            insertLiteralText(text)
+        } else {
+            insertText(text)
+        }
     }
     private func runFunction() {
            guard let keyboardVC = findKeyboardViewController() else { return }
@@ -611,6 +679,17 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
             while let responder = nextResponder {
                 if let inputViewController = responder as? KeyboardViewController {
                     inputViewController.processInput(text)
+                    break
+                }
+                nextResponder = responder.next
+            }
+        }
+        fileprivate func insertLiteralText(_ text: String) {
+            guard !text.isEmpty else { return }
+            var nextResponder: UIResponder? = self
+            while let responder = nextResponder {
+                if let inputViewController = responder as? KeyboardViewController {
+                    inputViewController.processLiteralInput(text)
                     break
                 }
                 nextResponder = responder.next
@@ -765,6 +844,13 @@ class KeyboardViewController: UIInputViewController {
                 loadLexicon()
                 isFunctionMode = false// 초기값 설정 후 appearance 업데이트 호출
                         }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        configureKeyCaps()
+        setupKeyboardLayout()
+    }
+
     var isFunctionMode: Bool = false {
            didSet {
                updateFunctionButtonAppearance()
@@ -909,6 +995,7 @@ class KeyboardViewController: UIInputViewController {
     }
 
     func configureKeyCaps() {
+        let customKeySettings = SharedKeyboardSettings.loadCustomKeySettings()
         keyCaps = [
                    KeyCap(
                     defaultCharacter: "ㄱ", slideUpCharacter: "ㄲ", slideDownCharacter: "ㅋ",
@@ -962,13 +1049,7 @@ class KeyboardViewController: UIInputViewController {
                           slideDownLeftCharacter: "ㅞ",
                          slideLeftRightCharacter: "ㅖ",
                          slideRightLeftCharacter: "ㅒ"),
-                   KeyCap(defaultCharacter: "😘",
-                          slideUpCharacter: "🥰",
-                          slideDownCharacter: "💤",
-                          slideLeftCharacter: "😍",
-                          slideDownLeftCharacter: "😴",
-                          slideLeftRightCharacter: "🫶"
-                          ),
+                   makeCustomKey(from: customKeySettings.upper),
                    KeyCap(defaultCharacter: "ㅈ",
                           slideUpCharacter: "ㅉ",
                           slideDownCharacter: "~",
@@ -986,17 +1067,23 @@ class KeyboardViewController: UIInputViewController {
                           slideDownLeftCharacter: "ㅠ",
                          slideLeftRightCharacter: "ㅖ",
                          slideRightLeftCharacter: "ㅒ"),
-                   KeyCap(defaultCharacter: "🤓",
-                          slideUpCharacter: "💨",
-                          slideDownCharacter: "🥺",
-                          slideLeftCharacter: "🥹",
-                          slideDownLeftCharacter: "💝",
-                         slideLeftRightCharacter: "💗")
+                   makeCustomKey(from: customKeySettings.lower)
                ]
 
 
         assignButtonTitles()
     }
+
+    private func makeCustomKey(from settings: CustomKeySlotSettings) -> KeyCap {
+        return KeyCap(
+            defaultCharacter: settings.tap,
+            slideUpCharacter: settings.up,
+            slideDownCharacter: settings.down,
+            slideLeftCharacter: settings.left,
+            insertsLiteralText: true
+        )
+    }
+
     func setupKeyboardLayout() {
         // 기존 모든 뷰를 제거합니다
         view.subviews.forEach { $0.removeFromSuperview() }
@@ -1177,6 +1264,7 @@ class KeyboardViewController: UIInputViewController {
     func addLastRowButtons(to rowStack: UIStackView, stackView: UIStackView) {
         // Add rowStack to stackView with equal height constraint
         stackView.addArrangedSubview(rowStack)
+        rowStack.distribution = .fill
         rowStack.heightAnchor.constraint(equalTo: stackView.heightAnchor, multiplier: 1 / 5.18).isActive = true
         
         for col in 0..<5 {
@@ -1186,18 +1274,16 @@ class KeyboardViewController: UIInputViewController {
                                           
                 setupButtonAppearance(button: numberPadButton)
                 rowStack.addArrangedSubview(numberPadButton)
-                numberPadButton.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: 10 / 105.5).isActive = true
+                let commandWidthMultiplier: CGFloat = needsInputModeSwitchKey ? 14 / 105.5 : 24 / 105.5
+                numberPadButton.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: commandWidthMultiplier).isActive = true
                 numberPadButton.backgroundColor = .systemGray2
                 continue
-            } else if col == 1 { // 이모지 버튼 추가
-                let emojiButton = KeyCap(defaultCharacter: "😊", keyType: .custom { [weak self] in
-                    self?.switchToEmojiKeyboard()
-                })
-                emojiButton.setTitle("😊", for: .normal)
-                setupButtonAppearance(button: emojiButton)
-                rowStack.addArrangedSubview(emojiButton)
-                emojiButton.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: 10 / 105.5).isActive = true
-                emojiButton.backgroundColor = .systemGray2
+            } else if col == 1 {
+                if needsInputModeSwitchKey {
+                    let nextKeyboardButton = makeNextKeyboardButton()
+                    rowStack.addArrangedSubview(nextKeyboardButton)
+                    nextKeyboardButton.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: 10 / 105.5).isActive = true
+                }
                 continue
             } else if col == 2 {
                 let spaceButton = KeyCap(defaultCharacter: " ", keyType: .space)
@@ -1215,6 +1301,7 @@ class KeyboardViewController: UIInputViewController {
                 spaceButton.layer.shadowRadius = 0
                 continue
             } else if col == 3 {
+                    functionButton.removeTarget(self, action: #selector(handleFunctionKey), for: .touchUpInside)
                     functionButton.addTarget(self, action: #selector(handleFunctionKey), for: .touchUpInside)
                     setupButtonAppearance(button: functionButton)
                     rowStack.addArrangedSubview(functionButton)
@@ -1245,12 +1332,23 @@ class KeyboardViewController: UIInputViewController {
         }
     }
 
-
-    @objc private func switchToEmojiKeyboard() {
-//        textDocumentProxy.insertText("😊") // 텍스트 삽입
-//        textDocumentProxy.adjustTextPosition(byCharacterOffset: -1) // 커서를 이모지 뒤로 이동
-        advanceToNextInputMode() // 다음 입력 모드로 전환
+    private func makeNextKeyboardButton() -> UIButton {
+        let button = UIButton(type: .system)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.setTitle("🌐", for: .normal)
+        button.setTitleColor(.black, for: .normal)
+        button.backgroundColor = .systemGray2
+        button.layer.cornerRadius = 5
+        button.layer.shadowColor = UIColor.black.cgColor
+        button.layer.shadowOffset = CGSize(width: 0, height: 1)
+        button.layer.shadowOpacity = 0.5
+        button.layer.shadowRadius = 0
+        button.titleLabel?.font = .systemFont(ofSize: 18)
+        button.accessibilityLabel = "다음 키보드"
+        button.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
+        return button
     }
+
     func setupButtonAppearance(button: KeyCap) {
         if button.keyType == .backspace {
                 button.backgroundColor = .systemGray2
@@ -1266,6 +1364,9 @@ class KeyboardViewController: UIInputViewController {
         button.layer.shadowOpacity = 0.5
         button.layer.shadowRadius = 0
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
+        button.titleLabel?.adjustsFontSizeToFitWidth = true
+        button.titleLabel?.minimumScaleFactor = 0.35
+        button.titleLabel?.lineBreakMode = .byClipping
     }
 
     
@@ -1288,6 +1389,7 @@ class KeyboardViewController: UIInputViewController {
                 button.slideDownLeftCharacter = keyCap.slideDownLeftCharacter
                 button.slideLeftRightCharacter = keyCap.slideLeftRightCharacter
                 button.slideRightLeftCharacter = keyCap.slideRightLeftCharacter
+                button.insertsLiteralText = keyCap.insertsLiteralText
                 button.keyType = keyCap.keyType
             }
         }
@@ -1343,6 +1445,36 @@ class KeyboardViewController: UIInputViewController {
             print("Inserted space character")
         }
 
+        saveCurrentCursorPosition()
+    }
+
+    func processLiteralInput(_ input: String) {
+        guard !input.isEmpty else { return }
+
+        if isFunctionMode {
+            if let number = Int(input) {
+                functionCount = functionCount * 10 + number
+                return
+            } else {
+                isFunctionMode = false
+                if functionCount > 0 {
+                    currentHangul.afterDelete()
+                    delegate?.updateDecomposableState(isDecomposable: false)
+                    isDecomposable = false
+                    for _ in 0..<functionCount {
+                        textDocumentProxy.insertText(input)
+                    }
+                    functionCount = 0
+                    saveCurrentCursorPosition()
+                }
+                return
+            }
+        }
+
+        currentHangul.afterDelete()
+        delegate?.updateDecomposableState(isDecomposable: false)
+        isDecomposable = false
+        textDocumentProxy.insertText(input)
         saveCurrentCursorPosition()
     }
 
@@ -1979,4 +2111,3 @@ class HangulMaker {
         return ["ㅙ", "ㅞ", "ㅚ", "ㅝ", "ㅟ", "ㅘ", "ㅢ"].contains(jun)
     }
 }
-

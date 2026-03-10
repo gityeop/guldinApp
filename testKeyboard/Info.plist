@@ -2,12 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSCameraUsageDescription</key>
-	<string>We need access to the camera for feature X.</string>
-	<key>NSFontServicesUsageDescription</key>
-	<string>We need access to font services for feature Y.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>필요하다</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>
@@ -26,5 +20,7 @@
 		<key>NSExtensionPrincipalClass</key>
 		<string>$(PRODUCT_MODULE_NAME).KeyboardViewController</string>
 	</dict>
+	<key>NSFontServicesUsageDescription</key>
+	<string>We need access to font services for feature Y.</string>
 </dict>
 </plist>
