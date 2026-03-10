@@ -1118,6 +1118,37 @@ class KeyboardViewController: UIInputViewController {
         )
     }
 
+    private func configureRowStack(_ rowStack: UIStackView) {
+        rowStack.axis = .horizontal
+        rowStack.distribution = .fill
+        rowStack.alignment = .fill
+        rowStack.spacing = KeyboardMetrics.keySpacing
+        rowStack.layoutMargins = UIEdgeInsets(
+            top: 0,
+            left: KeyboardMetrics.outerInset,
+            bottom: 0,
+            right: KeyboardMetrics.outerInset
+        )
+        rowStack.isLayoutMarginsRelativeArrangement = true
+    }
+
+    private func applyWidthWeights(_ views: [UIView], weights: [CGFloat]) {
+        guard views.count == weights.count,
+              let baseIndex = weights.firstIndex(where: { $0 > 0 }) else {
+            return
+        }
+
+        let baseView = views[baseIndex]
+        let baseWeight = weights[baseIndex]
+
+        for (index, view) in views.enumerated() where index != baseIndex {
+            view.widthAnchor.constraint(
+                equalTo: baseView.widthAnchor,
+                multiplier: weights[index] / baseWeight
+            ).isActive = true
+        }
+    }
+
     func setupKeyboardLayout() {
         // 기존 모든 뷰를 제거합니다
         view.subviews.forEach { $0.removeFromSuperview() }
@@ -1156,19 +1187,17 @@ class KeyboardViewController: UIInputViewController {
             [("", nil, nil),("a", "A", nil), ("s", "S", nil), ("d", "D", nil), ("f", "F", nil), ("g", "G", nil), ("h", "H", nil), ("j", "J", nil), ("k", "K", nil), ("l", "L", nil),("", nil, nil)],
             [("",nil, nil),("",nil, nil),("",nil, nil),("z", "Z", nil), ("x", "X", nil), ("c", "C", nil), ("v", "V", nil), ("b", "B", nil), ("n", "N", nil), ("m", "M", nil),("",nil, nil), ("⌫", nil, nil)]
         ]
+        let rowWeights: [[CGFloat]] = [
+            Array(repeating: 1, count: 10),
+            [0.42, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.42],
+            [0.42, 0.42, 0.42, 1, 1, 1, 1, 1, 1, 1, 0.42, 1]
+        ]
         
         let numberOfRows = 4
         let buttonHeightMultiplier: CGFloat = 1 / CGFloat(numberOfRows) // 각 버튼의 높이를 stackView 높이에 대한 비율로 설정
-        let buttonWidthMultiplier: CGFloat = 1 / 11.1// 각 버튼의 너비를 비율로 설정 (한 행에 10개의 버튼)
-        let emptyButtonWidthMultiplier: CGFloat = 1 / 25 // 빈 버튼의 너비를 비율로 설정
         for row in 0..<numberOfRows {
                 let rowStack = UIStackView()
-                rowStack.axis = .horizontal
-                rowStack.distribution = .fillEqually
-                rowStack.alignment = .fill
-                rowStack.spacing = KeyboardMetrics.keySpacing
-                rowStack.layoutMargins = UIEdgeInsets(top: 0, left: KeyboardMetrics.outerInset, bottom: 0, right: KeyboardMetrics.outerInset)
-                rowStack.isLayoutMarginsRelativeArrangement = true
+                configureRowStack(rowStack)
                 stackView.addArrangedSubview(rowStack)
             if row == 0 {
                 rowStack.topAnchor.constraint(equalTo: stackView.topAnchor, constant: 5).isActive = true // 위쪽 마진 추가
@@ -1179,14 +1208,13 @@ class KeyboardViewController: UIInputViewController {
                 if row == numberOfRows - 1 {
                     addLastRowButtons(to: rowStack, stackView: stackView)
                 } else {
+                    var rowViews: [UIView] = []
                     for (defaultChar, slideUpChar, slideDownChar) in rows[row] {
                         if defaultChar.isEmpty {
                             let emptyButton = KeyCap.emptyKey()
                             rowStack.addArrangedSubview(emptyButton)
-                            
-                            // 빈 버튼 높이 및 너비 제약 조건 추가
+                            rowViews.append(emptyButton)
                             emptyButton.heightAnchor.constraint(equalTo: rowStack.heightAnchor).isActive = true
-                            emptyButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: emptyButtonWidthMultiplier).isActive = true
                         } else {
                             let keyType: KeyCap.KeyType = defaultChar == "⌫" ? .backspace : .character
                             let button = KeyCap(
@@ -1197,12 +1225,12 @@ class KeyboardViewController: UIInputViewController {
                             )
                             setupButtonAppearance(button: button)
                             rowStack.addArrangedSubview(button)
+                            rowViews.append(button)
                             
-                            // 버튼 높이 및 너비 제약 조건 추가
                             button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.9).isActive = true
-                            button.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: buttonWidthMultiplier).isActive = true
                         }
                     }
+                    applyWidthWeights(rowViews, weights: rowWeights[row])
                 }
         }
     }
@@ -1216,19 +1244,14 @@ class KeyboardViewController: UIInputViewController {
             ]
 
         let numberOfRows = numberKeys.count
-        let numberOfColumns = numberKeys[0].count
         
-        for (rowIndex, rowKeys) in numberKeys.enumerated() {
+        for (_, rowKeys) in numberKeys.enumerated() {
             let rowStack = UIStackView()
-            rowStack.axis = .horizontal
-            rowStack.distribution = .fillEqually
-            rowStack.alignment = .fill
-            rowStack.spacing = KeyboardMetrics.keySpacing
-            rowStack.layoutMargins = UIEdgeInsets(top: 0, left: KeyboardMetrics.outerInset, bottom: 0, right: KeyboardMetrics.outerInset)
-            rowStack.isLayoutMarginsRelativeArrangement = true
+            configureRowStack(rowStack)
             stackView.addArrangedSubview(rowStack)
 
-            for (colIndex, key) in rowKeys.enumerated() {
+            var rowViews: [UIView] = []
+            for key in rowKeys {
                 let keyType: KeyCap.KeyType = key.0 == "⌫" ? .backspace : .character
                 let button = KeyCap(
                     defaultCharacter: key.0,
@@ -1240,22 +1263,16 @@ class KeyboardViewController: UIInputViewController {
                 )
                 setupButtonAppearance(button: button)
                 rowStack.addArrangedSubview(button)
+                rowViews.append(button)
 
-                // Set height and width constraints
                 let heightMultiplier: CGFloat = 1 / CGFloat(numberOfRows + 1)
-                let widthMultiplier: CGFloat = colIndex == 3 ? 1 / 5 : 1 / 4
                 button.heightAnchor.constraint(equalTo: stackView.heightAnchor, multiplier: heightMultiplier).isActive = true
-                button.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: widthMultiplier).isActive = true
             }
+            applyWidthWeights(rowViews, weights: [1, 1, 1, 0.8])
         }
 
         let lastRowStack = UIStackView()
-        lastRowStack.axis = .horizontal
-        lastRowStack.distribution = .fillEqually
-        lastRowStack.alignment = .fill
-        lastRowStack.spacing = KeyboardMetrics.keySpacing
-        lastRowStack.layoutMargins = UIEdgeInsets(top: 0, left: KeyboardMetrics.outerInset, bottom: 0, right: KeyboardMetrics.outerInset)
-        lastRowStack.isLayoutMarginsRelativeArrangement = true
+        configureRowStack(lastRowStack)
         stackView.addArrangedSubview(lastRowStack)
 
         addLastRowButtons(to: lastRowStack, stackView: stackView)
@@ -1269,28 +1286,23 @@ class KeyboardViewController: UIInputViewController {
 
         for row in 0..<numberOfRows {
             let rowStack = UIStackView()
-            rowStack.axis = .horizontal
-            rowStack.distribution = .fillEqually
-            rowStack.alignment = .fill
-            rowStack.spacing = KeyboardMetrics.keySpacing
-            rowStack.layoutMargins = UIEdgeInsets(top: 0, left: KeyboardMetrics.outerInset, bottom: 0, right: KeyboardMetrics.outerInset)
-            rowStack.isLayoutMarginsRelativeArrangement = true
+            configureRowStack(rowStack)
             stackView.addArrangedSubview(rowStack)
 
             if row == 4 {
                 addLastRowButtons(to: rowStack, stackView: stackView)
             } else {
+                var rowViews: [UIView] = []
                 for col in 0..<numberOfButtonsPerRow {
                     let button = keyCaps[(row * numberOfButtonsPerRow + col) % keyCaps.count]
                     setupButtonAppearance(button: button)
                     rowStack.addArrangedSubview(button)
+                    rowViews.append(button)
 
-                    // Set height and width constraints
                     let heightMultiplier: CGFloat = 1 / CGFloat(numberOfRows)
-                    let widthMultiplier: CGFloat = col == 3 ? 1 / 5 : 1 / 4
                     button.heightAnchor.constraint(equalTo: stackView.heightAnchor, multiplier: heightMultiplier).isActive = true
-                    button.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: widthMultiplier).isActive = true
                 }
+                applyWidthWeights(rowViews, weights: [1, 1, 1, 0.8])
             }
         }
     }
@@ -1300,6 +1312,8 @@ class KeyboardViewController: UIInputViewController {
         // The last row is already attached by the caller.
         rowStack.distribution = .fill
         rowStack.heightAnchor.constraint(equalTo: stackView.heightAnchor, multiplier: 1 / 5.18).isActive = true
+        var rowViews: [UIView] = []
+        var rowWeights: [CGFloat] = []
         
         for col in 0..<5 {
             if col == 0 {
@@ -1308,23 +1322,22 @@ class KeyboardViewController: UIInputViewController {
                                           
                 setupButtonAppearance(button: numberPadButton)
                 rowStack.addArrangedSubview(numberPadButton)
-                let commandWidthMultiplier: CGFloat = needsInputModeSwitchKey ? 9 / 100 : 12 / 100
-                numberPadButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: commandWidthMultiplier).isActive = true
                 numberPadButton.backgroundColor = KeyboardAppearance.systemKey
+                rowViews.append(numberPadButton)
+                rowWeights.append(needsInputModeSwitchKey ? 0.95 : 1.1)
                 continue
             } else if col == 1 {
                 if needsInputModeSwitchKey {
                     let nextKeyboardButton = makeNextKeyboardButton()
                     rowStack.addArrangedSubview(nextKeyboardButton)
-                    nextKeyboardButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: 8 / 100).isActive = true
+                    rowViews.append(nextKeyboardButton)
+                    rowWeights.append(0.75)
                 }
                 continue
             } else if col == 2 {
                 let spaceButton = KeyCap(defaultCharacter: " ", keyType: .space)
                 spaceButton.setTitle("space", for: .normal)
                 rowStack.addArrangedSubview(spaceButton)
-                let spaceWidthMultiplier: CGFloat = needsInputModeSwitchKey ? 45 / 100 : 50 / 100
-                spaceButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: spaceWidthMultiplier).isActive = true
                 spaceButton.backgroundColor = KeyboardAppearance.characterKey
                 spaceButton.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
                 spaceButton.setTitleColor(KeyboardAppearance.primaryText, for: .normal)
@@ -1334,15 +1347,18 @@ class KeyboardViewController: UIInputViewController {
                 spaceButton.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
                 spaceButton.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
                 spaceButton.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
+                rowViews.append(spaceButton)
+                rowWeights.append(needsInputModeSwitchKey ? 4.8 : 5.7)
                 continue
             } else if col == 3 {
                     functionButton.removeTarget(self, action: #selector(handleFunctionKey), for: .touchUpInside)
                     functionButton.addTarget(self, action: #selector(handleFunctionKey), for: .touchUpInside)
                     setupButtonAppearance(button: functionButton)
                     rowStack.addArrangedSubview(functionButton)
-                    functionButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: 8 / 100).isActive = true
-                updateFunctionButtonAppearance()
-                                continue
+                    updateFunctionButtonAppearance()
+                    rowViews.append(functionButton)
+                    rowWeights.append(0.75)
+                    continue
             }else if col == 4 {
                 let returnButton = KeyCap(defaultCharacter: "\n", keyType: .custom(handleReturn))
                 returnButton.setTitle("return", for: .normal)
@@ -1356,15 +1372,19 @@ class KeyboardViewController: UIInputViewController {
                 returnButton.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
                 returnButton.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
                 rowStack.addArrangedSubview(returnButton)
-                returnButton.widthAnchor.constraint(equalTo: rowStack.layoutMarginsGuide.widthAnchor, multiplier: 22 / 100).isActive = true
+                rowViews.append(returnButton)
+                rowWeights.append(2.2)
                 continue
             }
             
             let button = KeyCap(defaultCharacter: "")
             setupButtonAppearance(button: button)
             rowStack.addArrangedSubview(button)
-            button.widthAnchor.constraint(equalTo: rowStack.widthAnchor, multiplier: 1 / 11).isActive = true // 명확한 너비 제약 조건 추가
+            rowViews.append(button)
+            rowWeights.append(1)
         }
+
+        applyWidthWeights(rowViews, weights: rowWeights)
     }
 
     private func makeNextKeyboardButton() -> UIButton {
