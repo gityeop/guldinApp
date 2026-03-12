@@ -26,21 +26,102 @@ private struct CustomKeySlotSettings: Codable {
 private struct CustomKeySettings: Codable {
     var upper: CustomKeySlotSettings
     var lower: CustomKeySlotSettings
+    var usesHangulConsonantVowelSpacer: Bool
 
     static let `default` = CustomKeySettings(
         upper: .upperDefault,
-        lower: .lowerDefault
+        lower: .lowerDefault,
+        usesHangulConsonantVowelSpacer: true
     )
+
+    private enum CodingKeys: String, CodingKey {
+        case upper
+        case lower
+        case usesHangulConsonantVowelSpacer
+    }
+
+    init(
+        upper: CustomKeySlotSettings,
+        lower: CustomKeySlotSettings,
+        usesHangulConsonantVowelSpacer: Bool
+    ) {
+        self.upper = upper
+        self.lower = lower
+        self.usesHangulConsonantVowelSpacer = usesHangulConsonantVowelSpacer
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        upper = try container.decode(CustomKeySlotSettings.self, forKey: .upper)
+        lower = try container.decode(CustomKeySlotSettings.self, forKey: .lower)
+        usesHangulConsonantVowelSpacer = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .usesHangulConsonantVowelSpacer
+        ) ?? true
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(upper, forKey: .upper)
+        try container.encode(lower, forKey: .lower)
+        try container.encode(
+            usesHangulConsonantVowelSpacer,
+            forKey: .usesHangulConsonantVowelSpacer
+        )
+    }
 }
 
 private enum SharedKeyboardSettings {
+    private static let appGroupIdentifier = "group.practice101.guldin1.shared"
+    private static let sharedFileName = "custom-key-settings.json"
     private static let pasteboardName = UIPasteboard.Name("practice101.guldin1.customEmojiKey")
     private static let pasteboardType = "practice101.guldin1.customEmojiKey.settings"
 
     static func loadCustomKeySettings() -> CustomKeySettings {
+        if let settings = loadFromSharedContainer() {
+            return settings
+        }
+
+        if let settings = loadFromLegacyPasteboard() {
+            saveToSharedContainer(settings)
+            return settings
+        }
+
+        return .default
+    }
+
+    private static func loadFromSharedContainer() -> CustomKeySettings? {
+        guard let url = sharedSettingsURL(),
+              let data = try? Data(contentsOf: url) else {
+            return nil
+        }
+
+        return try? JSONDecoder().decode(CustomKeySettings.self, from: data)
+    }
+
+    private static func saveToSharedContainer(_ settings: CustomKeySettings) {
+        guard let url = sharedContainerURL(fileName: sharedFileName),
+              let data = try? JSONEncoder().encode(settings) else {
+            return
+        }
+
+        try? data.write(to: url, options: .atomic)
+    }
+
+    private static func sharedSettingsURL() -> URL? {
+        sharedContainerURL(fileName: sharedFileName)
+    }
+
+    private static func sharedContainerURL(fileName: String) -> URL? {
+        FileManager.default
+            .containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier)?
+            .appendingPathComponent(fileName)
+    }
+
+    private static func loadFromLegacyPasteboard() -> CustomKeySettings? {
         guard let pasteboard = UIPasteboard(name: pasteboardName, create: false),
               let data = pasteboard.data(forPasteboardType: pasteboardType) else {
-            return .default
+            return nil
         }
 
         if let settings = try? JSONDecoder().decode(CustomKeySettings.self, from: data) {
@@ -50,11 +131,12 @@ private enum SharedKeyboardSettings {
         if let legacyUpperKey = try? JSONDecoder().decode(CustomKeySlotSettings.self, from: data) {
             return CustomKeySettings(
                 upper: legacyUpperKey,
-                lower: .lowerDefault
+                lower: .lowerDefault,
+                usesHangulConsonantVowelSpacer: true
             )
         }
 
-        return .default
+        return nil
     }
 }
 
@@ -62,6 +144,7 @@ fileprivate enum KeyboardMetrics {
     static let outerInset: CGFloat = 6
     static let rowSpacing: CGFloat = 5
     static let keySpacing: CGFloat = 5
+    static let hangulConsonantVowelSpacerWeight: CGFloat = 0.4
     static let keyCornerRadius: CGFloat = 10
     static let keyShadowOffset = CGSize(width: 0, height: 1)
     static let keyShadowOpacity: Float = 0.12
@@ -79,12 +162,155 @@ fileprivate enum KeyboardAppearance {
     static let secondaryText = UIColor.secondaryLabel.withAlphaComponent(0.6)
 }
 
-extension KeyCap {
-    static func emptyKey() -> KeyCap {
-        let key = KeyCap(defaultCharacter: "", keyType: .custom {})
-        key.isUserInteractionEnabled = false
-        key.backgroundColor = .clear
-        return key
+private final class SensitivePanGestureRecognizer: UIPanGestureRecognizer {
+    private let activationThreshold: CGFloat = 1.5
+    private var initialLocation: CGPoint?
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        if initialLocation == nil, let touch = touches.first, let trackedView = view {
+            initialLocation = touch.location(in: trackedView)
+        }
+        super.touchesBegan(touches, with: event)
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesMoved(touches, with: event)
+
+        guard state == .possible,
+              let touch = touches.first,
+              let trackedView = view,
+              let initialLocation else {
+            return
+        }
+
+        let currentLocation = touch.location(in: trackedView)
+        if hypot(currentLocation.x - initialLocation.x, currentLocation.y - initialLocation.y) >= activationThreshold {
+            state = .began
+        }
+    }
+
+    override func reset() {
+        initialLocation = nil
+        super.reset()
+    }
+}
+
+private final class KeyboardHitTestStackView: UIStackView {
+    var horizontalHitExpansion: CGFloat = 0
+    var verticalHitExpansion: CGFloat = 0
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard isUserInteractionEnabled,
+              !isHidden,
+              alpha > 0.01,
+              self.point(inside: point, with: event) else {
+            return nil
+        }
+
+        if let hitView = super.hitTest(point, with: event), hitView !== self {
+            if let control = interactiveControl(containing: hitView) {
+                return control
+            }
+
+            if !(hitView is UIStackView) {
+                return hitView
+            }
+        }
+
+        if let control = nearestExpandedControl(to: point) {
+            return control
+        }
+
+        return nearestControlInContainingRow(to: point)
+    }
+
+    private func nearestExpandedControl(to point: CGPoint) -> UIControl? {
+        var bestMatch: (control: UIControl, distance: CGFloat)?
+
+        for control in interactiveControls(in: self) {
+            let frame = frame(of: control)
+            let expandedFrame = frame.insetBy(
+                dx: -horizontalHitExpansion,
+                dy: -verticalHitExpansion
+            )
+
+            guard expandedFrame.contains(point) else {
+                continue
+            }
+
+            let center = CGPoint(x: frame.midX, y: frame.midY)
+            let distance = hypot(center.x - point.x, center.y - point.y)
+
+            if bestMatch == nil || distance < bestMatch!.distance {
+                bestMatch = (control, distance)
+            }
+        }
+
+        return bestMatch?.control
+    }
+
+    private func nearestControlInContainingRow(to point: CGPoint) -> UIControl? {
+        for row in arrangedSubviews {
+            let rowFrame = convert(row.bounds, from: row)
+            guard rowFrame.contains(point) else {
+                continue
+            }
+
+            let controls = interactiveControls(in: row)
+            let controlFrames = controls.map { (control: $0, frame: frame(of: $0)) }
+
+            guard let minX = controlFrames.map(\.frame.minX).min(),
+                  let maxX = controlFrames.map(\.frame.maxX).max(),
+                  point.x >= minX - horizontalHitExpansion,
+                  point.x <= maxX + horizontalHitExpansion else {
+                return nil
+            }
+
+            return controlFrames.min {
+                let lhsCenter = CGPoint(x: $0.frame.midX, y: $0.frame.midY)
+                let rhsCenter = CGPoint(x: $1.frame.midX, y: $1.frame.midY)
+                return hypot(lhsCenter.x - point.x, lhsCenter.y - point.y) <
+                    hypot(rhsCenter.x - point.x, rhsCenter.y - point.y)
+            }?.control
+        }
+
+        return nil
+    }
+
+    private func frame(of control: UIControl) -> CGRect {
+        convert(control.bounds, from: control)
+    }
+
+    private func interactiveControl(containing view: UIView) -> UIControl? {
+        var currentView: UIView? = view
+
+        while let view = currentView, view !== self {
+            if let control = view as? UIControl,
+               control.isUserInteractionEnabled,
+               !control.isHidden,
+               control.alpha > 0.01 {
+                return control
+            }
+
+            currentView = view.superview
+        }
+
+        return nil
+    }
+
+    private func interactiveControls(in view: UIView) -> [UIControl] {
+        var controls: [UIControl] = []
+
+        for subview in view.subviews where !subview.isHidden && subview.alpha > 0.01 {
+            if let control = subview as? UIControl, control.isUserInteractionEnabled {
+                controls.append(control)
+                continue
+            }
+
+            controls.append(contentsOf: interactiveControls(in: subview))
+        }
+
+        return controls
     }
 }
 
@@ -173,8 +399,8 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
     private var lastCharacter: String?
     var inputText: String?
     private var temporaryLabel: UILabel?
-    private let thresholdDistance: CGFloat = 5.0  // 슬라이드 감도
-    private let cursorThreshold: CGFloat = 10
+    private let thresholdDistance: CGFloat = 3.0  // 슬라이드 감도
+    private let cursorThreshold: CGFloat = 6
     private var pendingDualSwipe: (UISwipeGestureRecognizer.Direction, UISwipeGestureRecognizer.Direction)? // 플래그 변경
     private var repeatTimer: Timer?
     private var lastDirection: String?
@@ -273,7 +499,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         }
     
     private func setupDragGesture() {
-        panGesture = UIPanGestureRecognizer(target: self, action: #selector(handleDrag(_:)))
+        panGesture = SensitivePanGestureRecognizer(target: self, action: #selector(handleDrag(_:)))
         self.addGestureRecognizer(panGesture)
     }
     private func setupLongPressGesture() {
@@ -745,7 +971,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         var nextResponder: UIResponder? = self
         while let responder = nextResponder {
             if let inputViewController = responder as? KeyboardViewController {
-                inputViewController.processInput(" ")
+                inputViewController.handleSpaceInput()
                 break
             }
             nextResponder = responder.next
@@ -858,11 +1084,11 @@ class KeyboardViewController: UIInputViewController {
     var isDecomposable: Bool = false  // 입력 시 자소 분리 가능 상태
     weak var delegate: KeyboardViewControllerDelegate?
     var lastCursorPosition: Int?
-    private var lexicon: UILexicon?
     var isNumberPad: Bool = false
     var isAlphabetPad: Bool = false
     var functionCount = 0
     var functionButton: KeyCap! // 펑션 버튼
+    var usesHangulConsonantVowelSpacer = CustomKeySettings.default.usesHangulConsonantVowelSpacer
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -875,7 +1101,6 @@ class KeyboardViewController: UIInputViewController {
                 setupKeyboardLayout()
                 hapticGenerator.prepare()
                 currentHangul.delegate = self
-                loadLexicon()
                 isFunctionMode = false// 초기값 설정 후 appearance 업데이트 호출
                         }
 
@@ -919,67 +1144,12 @@ class KeyboardViewController: UIInputViewController {
         isAlphabetPad = false
         setupKeyboardLayout()
     }
-    private func loadLexicon() {
-        requestSupplementaryLexicon { (lexicon) in
-            self.lexicon = lexicon
-            if let lexicon = self.lexicon {
-                for entry in lexicon.entries {
-                }
-            } else {
-            }
-        }
-    }
     @objc func handleFunctionKey() {
             isFunctionMode = true
             functionCount = 0
             // 사용자에게 숫자를 입력하라는 지시를 줄 수 있는 방법을 추가할 수 있습니다.
         }
-    // 오타 교정 사전 정의
-    let customCorrections: [String: String] = [
-        "과아수쇗": "과일 주스",
-        // 더 많은 교정 쌍을 여기에 추가
-    ]
 
-    private func correctTextIfNeeded() {
-        guard let proxy = textDocumentProxy as UITextDocumentProxy? else {
-            return
-        }
-        let documentContext = proxy.documentContextBeforeInput ?? ""
-        var words = documentContext.split { $0.isWhitespace || $0.isNewline }.map { String($0) }
-        
-        // 만약 documentContextBeforeInput이 비어있고 documentContextAfterInput에 내용이 있다면
-        if words.isEmpty, let afterContext = proxy.documentContextAfterInput {
-            words = afterContext.split { $0.isWhitespace || $0.isNewline }.map { String($0) }
-        }
-        
-        guard let lastWord = words.last else {
-            return
-        }
-        
-        
-        // 사용자 정의 오타 교정
-        if let correctedText = customCorrections[lastWord] {
-            for _ in 0..<lastWord.count {
-                proxy.deleteBackward()
-            }
-            proxy.insertText(correctedText)
-            return
-        }
-        
-        // UILexicon을 이용한 기본 교정
-        if let lexicon = lexicon {
-            for entry in lexicon.entries {
-                if entry.userInput == lastWord {
-                    let correctedText = entry.documentText
-                    for _ in 0..<lastWord.count {
-                        proxy.deleteBackward()
-                    }
-                    proxy.insertText(correctedText)
-                    break
-                }
-            }
-        }
-    }
     private func saveCurrentCursorPosition() {
         let currentPosition = textDocumentProxy.documentContextBeforeInput?.count ?? 0
         lastCursorPosition = currentPosition
@@ -1030,6 +1200,7 @@ class KeyboardViewController: UIInputViewController {
 
     func configureKeyCaps() {
         let customKeySettings = SharedKeyboardSettings.loadCustomKeySettings()
+        usesHangulConsonantVowelSpacer = customKeySettings.usesHangulConsonantVowelSpacer
         keyCaps = [
                    KeyCap(
                     defaultCharacter: "ㄱ", slideUpCharacter: "ㄲ", slideDownCharacter: "ㅋ",
@@ -1149,15 +1320,31 @@ class KeyboardViewController: UIInputViewController {
         }
     }
 
+    private func makeRowSpacer(identifier: String? = nil) -> UIView {
+        let spacer = UIView()
+        spacer.translatesAutoresizingMaskIntoConstraints = false
+        spacer.isUserInteractionEnabled = false
+        spacer.backgroundColor = .clear
+        spacer.accessibilityIdentifier = identifier
+        return spacer
+    }
+
+    private func resetComposingState() {
+        currentHangul.afterDelete()
+        delegate?.updateDecomposableState(isDecomposable: false)
+        isDecomposable = false
+    }
+
     func setupKeyboardLayout() {
         // 기존 모든 뷰를 제거합니다
         view.subviews.forEach { $0.removeFromSuperview() }
-
-        let stackView = UIStackView()
+        let stackView = KeyboardHitTestStackView()
         stackView.axis = .vertical
         stackView.distribution = .fillEqually
         stackView.alignment = .fill
         stackView.spacing = KeyboardMetrics.rowSpacing
+        stackView.horizontalHitExpansion = KeyboardMetrics.keySpacing / 2
+        stackView.verticalHitExpansion = KeyboardMetrics.rowSpacing / 2
         stackView.translatesAutoresizingMaskIntoConstraints = false
         view.backgroundColor = KeyboardAppearance.background
         view.addSubview(stackView)
@@ -1182,53 +1369,104 @@ class KeyboardViewController: UIInputViewController {
     }
 
     func setupAlphabetPadLayout(stackView: UIStackView) {
-        let rows: [[(String, String?, String?)]] = [
-            [("q", "Q", "1"), ("w", "W", "2"), ("e", "E", "3"), ("r", "R", "4"), ("t", "T", "5"), ("y", "Y", "6"), ("u", "U", "7"), ("i", "I", "8"), ("o", "O", "9"), ("p", "P", "0")],
-            [("", nil, nil),("a", "A", nil), ("s", "S", nil), ("d", "D", nil), ("f", "F", nil), ("g", "G", nil), ("h", "H", nil), ("j", "J", nil), ("k", "K", nil), ("l", "L", nil),("", nil, nil)],
-            [("",nil, nil),("",nil, nil),("",nil, nil),("z", "Z", nil), ("x", "X", nil), ("c", "C", nil), ("v", "V", nil), ("b", "B", nil), ("n", "N", nil), ("m", "M", nil),("",nil, nil), ("⌫", nil, nil)]
+        let firstRowKeys: [(String, String?, String?)] = [
+            ("q", "Q", "1"), ("w", "W", "2"), ("e", "E", "3"), ("r", "R", "4"), ("t", "T", "5"),
+            ("y", "Y", "6"), ("u", "U", "7"), ("i", "I", "8"), ("o", "O", "9"), ("p", "P", "0")
         ]
-        let rowWeights: [[CGFloat]] = [
-            Array(repeating: 1, count: 10),
-            [0.42, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.42],
-            [0.42, 0.42, 0.42, 1, 1, 1, 1, 1, 1, 1, 0.42, 1]
+        let secondRowKeys: [(String, String?, String?)] = [
+            ("a", "A", nil), ("s", "S", nil), ("d", "D", nil), ("f", "F", nil), ("g", "G", nil),
+            ("h", "H", nil), ("j", "J", nil), ("k", "K", nil), ("l", "L", nil)
         ]
-        
+        let thirdRowKeys: [(String, String?, String?)] = [
+            ("z", "Z", nil), ("x", "X", nil), ("c", "C", nil), ("v", "V", nil),
+            ("b", "B", nil), ("n", "N", nil), ("m", "M", nil)
+        ]
+
         let numberOfRows = 4
         for row in 0..<numberOfRows {
-                let rowStack = UIStackView()
-                configureRowStack(rowStack)
-                stackView.addArrangedSubview(rowStack)
+            let rowStack = UIStackView()
+            configureRowStack(rowStack)
+            stackView.addArrangedSubview(rowStack)
+
             if row == 0 {
                 rowStack.topAnchor.constraint(equalTo: stackView.topAnchor, constant: 5).isActive = true // 위쪽 마진 추가
             }
 
-                if row == numberOfRows - 1 {
-                    addLastRowButtons(to: rowStack, stackView: stackView)
-                } else {
-                    var rowViews: [UIView] = []
-                    for (defaultChar, slideUpChar, slideDownChar) in rows[row] {
-                        if defaultChar.isEmpty {
-                            let emptyButton = KeyCap.emptyKey()
-                            rowStack.addArrangedSubview(emptyButton)
-                            rowViews.append(emptyButton)
-                            emptyButton.heightAnchor.constraint(equalTo: rowStack.heightAnchor).isActive = true
-                        } else {
-                            let keyType: KeyCap.KeyType = defaultChar == "⌫" ? .backspace : .character
-                            let button = KeyCap(
-                                defaultCharacter: defaultChar,
-                                slideUpCharacter: slideUpChar,
-                                slideDownCharacter: slideDownChar,
-                                keyType: keyType
-                            )
-                            setupButtonAppearance(button: button)
-                            rowStack.addArrangedSubview(button)
-                            rowViews.append(button)
-                            
-                            button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.9).isActive = true
-                        }
-                    }
-                    applyWidthWeights(rowViews, weights: rowWeights[row])
+            if row == numberOfRows - 1 {
+                addLastRowButtons(to: rowStack, stackView: stackView)
+                continue
+            }
+
+            var rowViews: [UIView] = []
+            var rowWeights: [CGFloat] = []
+
+            switch row {
+            case 0:
+                for (defaultChar, slideUpChar, slideDownChar) in firstRowKeys {
+                    let button = KeyCap(
+                        defaultCharacter: defaultChar,
+                        slideUpCharacter: slideUpChar,
+                        slideDownCharacter: slideDownChar
+                    )
+                    setupButtonAppearance(button: button)
+                    rowStack.addArrangedSubview(button)
+                    rowViews.append(button)
+                    rowWeights.append(1)
+                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.9).isActive = true
                 }
+            case 1:
+                let leadingSpacer = makeRowSpacer(identifier: "alphabet-row2-leading")
+                rowStack.addArrangedSubview(leadingSpacer)
+                rowViews.append(leadingSpacer)
+                rowWeights.append(0.42)
+
+                for (defaultChar, slideUpChar, slideDownChar) in secondRowKeys {
+                    let button = KeyCap(
+                        defaultCharacter: defaultChar,
+                        slideUpCharacter: slideUpChar,
+                        slideDownCharacter: slideDownChar
+                    )
+                    setupButtonAppearance(button: button)
+                    rowStack.addArrangedSubview(button)
+                    rowViews.append(button)
+                    rowWeights.append(1)
+                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.9).isActive = true
+                }
+
+                let trailingSpacer = makeRowSpacer(identifier: "alphabet-row2-trailing")
+                rowStack.addArrangedSubview(trailingSpacer)
+                rowViews.append(trailingSpacer)
+                rowWeights.append(0.42)
+            case 2:
+                let leadingSpacer = makeRowSpacer(identifier: "alphabet-row3-leading")
+                rowStack.addArrangedSubview(leadingSpacer)
+                rowViews.append(leadingSpacer)
+                rowWeights.append(1.26)
+
+                for (defaultChar, slideUpChar, slideDownChar) in thirdRowKeys {
+                    let button = KeyCap(
+                        defaultCharacter: defaultChar,
+                        slideUpCharacter: slideUpChar,
+                        slideDownCharacter: slideDownChar
+                    )
+                    setupButtonAppearance(button: button)
+                    rowStack.addArrangedSubview(button)
+                    rowViews.append(button)
+                    rowWeights.append(1)
+                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.9).isActive = true
+                }
+
+                let backspaceButton = KeyCap(defaultCharacter: "⌫", keyType: .backspace)
+                setupButtonAppearance(button: backspaceButton)
+                rowStack.addArrangedSubview(backspaceButton)
+                rowViews.append(backspaceButton)
+                rowWeights.append(1.42)
+                backspaceButton.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.9).isActive = true
+            default:
+                break
+            }
+
+            applyWidthWeights(rowViews, weights: rowWeights)
         }
     }
 
@@ -1279,6 +1517,9 @@ class KeyboardViewController: UIInputViewController {
     func setupHangulLayout(stackView: UIStackView) {
         let numberOfRows = 5
         let numberOfButtonsPerRow = 4
+        let rowWeights = usesHangulConsonantVowelSpacer
+            ? [1, 1, KeyboardMetrics.hangulConsonantVowelSpacerWeight, 1, 0.8]
+            : [1, 1, 1, 0.8]
 
         for row in 0..<numberOfRows {
             let rowStack = UIStackView()
@@ -1290,6 +1531,12 @@ class KeyboardViewController: UIInputViewController {
             } else {
                 var rowViews: [UIView] = []
                 for col in 0..<numberOfButtonsPerRow {
+                    if usesHangulConsonantVowelSpacer && col == 2 {
+                        let spacer = makeRowSpacer(identifier: "hangul-row-\(row)-gap")
+                        rowStack.addArrangedSubview(spacer)
+                        rowViews.append(spacer)
+                    }
+
                     let button = keyCaps[(row * numberOfButtonsPerRow + col) % keyCaps.count]
                     setupButtonAppearance(button: button)
                     rowStack.addArrangedSubview(button)
@@ -1297,11 +1544,10 @@ class KeyboardViewController: UIInputViewController {
 
                     button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.92).isActive = true
                 }
-                applyWidthWeights(rowViews, weights: [1, 1, 1, 0.8])
+                applyWidthWeights(rowViews, weights: rowWeights)
             }
         }
     }
-
 
     func addLastRowButtons(to rowStack: UIStackView, stackView: UIStackView) {
         // The last row is already attached by the caller.
@@ -1421,8 +1667,15 @@ class KeyboardViewController: UIInputViewController {
 
     
     @objc func handleReturn() {
-        currentHangul.afterDelete()
+        resetComposingState()
         textDocumentProxy.insertText("\n")
+        saveCurrentCursorPosition()
+    }
+
+    @objc func handleSpaceInput() {
+        resetComposingState()
+        textDocumentProxy.insertText(" ")
+        saveCurrentCursorPosition()
     }
 
     func assignButtonTitles() {
@@ -1482,12 +1735,10 @@ class KeyboardViewController: UIInputViewController {
             }
         }
 
-        // Avoid inserting text directly here for spaces, since commit already handles it
         if currentHangul.textStorage != "" && !input.isEmpty && !input.contains(" ") {
             let result = currentHangul.textStorage
             textDocumentProxy.insertText(result)
             print("Inserted text from textStorage: \(result)")
-            correctTextIfNeeded()
         }
 
         if input.contains(" ") {
@@ -1576,6 +1827,7 @@ class KeyboardViewController: UIInputViewController {
                 textDocumentProxy.insertText(currentHangul.textStorage)
             }
         }
+
     }
     func deleteAllText() {
         if let documentContext = textDocumentProxy.documentContextBeforeInput {
@@ -1608,6 +1860,7 @@ class KeyboardViewController: UIInputViewController {
         if documentContext.hasSuffix(" ") || documentContext.hasSuffix("\n") {
             deleteCharacters(count: 1)
         }
+
     }
 
     private func deleteCharacters(count: Int) {

@@ -32,21 +32,103 @@ private struct CustomKeySlotSettings: Codable {
 private struct CustomKeySettings: Codable {
     var upper: CustomKeySlotSettings
     var lower: CustomKeySlotSettings
+    var usesHangulConsonantVowelSpacer: Bool
 
     static let `default` = CustomKeySettings(
         upper: .upperDefault,
-        lower: .lowerDefault
+        lower: .lowerDefault,
+        usesHangulConsonantVowelSpacer: true
     )
+
+    private enum CodingKeys: String, CodingKey {
+        case upper
+        case lower
+        case usesHangulConsonantVowelSpacer
+    }
+
+    init(
+        upper: CustomKeySlotSettings,
+        lower: CustomKeySlotSettings,
+        usesHangulConsonantVowelSpacer: Bool
+    ) {
+        self.upper = upper
+        self.lower = lower
+        self.usesHangulConsonantVowelSpacer = usesHangulConsonantVowelSpacer
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        upper = try container.decode(CustomKeySlotSettings.self, forKey: .upper)
+        lower = try container.decode(CustomKeySlotSettings.self, forKey: .lower)
+        usesHangulConsonantVowelSpacer = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .usesHangulConsonantVowelSpacer
+        ) ?? true
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(upper, forKey: .upper)
+        try container.encode(lower, forKey: .lower)
+        try container.encode(
+            usesHangulConsonantVowelSpacer,
+            forKey: .usesHangulConsonantVowelSpacer
+        )
+    }
 }
 
 private enum CustomKeySettingsStore {
+    private static let appGroupIdentifier = "group.practice101.guldin1.shared"
+    private static let sharedFileName = "custom-key-settings.json"
     private static let pasteboardName = UIPasteboard.Name("practice101.guldin1.customEmojiKey")
     private static let pasteboardType = "practice101.guldin1.customEmojiKey.settings"
 
     static func load() -> CustomKeySettings {
+        if let settings = loadFromSharedContainer() {
+            return settings
+        }
+
+        if let settings = loadFromLegacyPasteboard() {
+            saveToSharedContainer(settings)
+            return settings
+        }
+
+        return .default
+    }
+
+    static func save(_ settings: CustomKeySettings) {
+        saveToSharedContainer(settings)
+        saveToLegacyPasteboard(settings)
+    }
+
+    private static func loadFromSharedContainer() -> CustomKeySettings? {
+        guard let url = sharedSettingsURL(),
+              let data = try? Data(contentsOf: url) else {
+            return nil
+        }
+
+        return try? JSONDecoder().decode(CustomKeySettings.self, from: data)
+    }
+
+    private static func saveToSharedContainer(_ settings: CustomKeySettings) {
+        guard let url = sharedSettingsURL(),
+              let data = try? JSONEncoder().encode(settings) else {
+            return
+        }
+
+        try? data.write(to: url, options: .atomic)
+    }
+
+    private static func sharedSettingsURL() -> URL? {
+        FileManager.default
+            .containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier)?
+            .appendingPathComponent(sharedFileName)
+    }
+
+    private static func loadFromLegacyPasteboard() -> CustomKeySettings? {
         guard let pasteboard = UIPasteboard(name: pasteboardName, create: false),
               let data = pasteboard.data(forPasteboardType: pasteboardType) else {
-            return .default
+            return nil
         }
 
         if let settings = try? JSONDecoder().decode(CustomKeySettings.self, from: data) {
@@ -56,14 +138,15 @@ private enum CustomKeySettingsStore {
         if let legacyUpperKey = try? JSONDecoder().decode(CustomKeySlotSettings.self, from: data) {
             return CustomKeySettings(
                 upper: legacyUpperKey,
-                lower: .lowerDefault
+                lower: .lowerDefault,
+                usesHangulConsonantVowelSpacer: true
             )
         }
 
-        return .default
+        return nil
     }
 
-    static func save(_ settings: CustomKeySettings) {
+    private static func saveToLegacyPasteboard(_ settings: CustomKeySettings) {
         guard let pasteboard = UIPasteboard(name: pasteboardName, create: true),
               let data = try? JSONEncoder().encode(settings) else {
             return
@@ -74,6 +157,9 @@ private enum CustomKeySettingsStore {
 }
 
 struct ContentView: View {
+    @State private var usesHangulConsonantVowelSpacer =
+        CustomKeySettingsStore.load().usesHangulConsonantVowelSpacer
+
     private let setupSteps = [
         "앱을 설치한 뒤 iPhone에서 설정을 엽니다.",
         "일반 > 키보드 > 키보드 > 새로운 키보드 추가로 이동합니다.",
@@ -178,6 +264,37 @@ struct ContentView: View {
                         }
                         .buttonStyle(.plain)
 
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack(alignment: .center, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("한글 자판 여백")
+                                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                                        .foregroundStyle(.black)
+
+                                    Text("자음 열과 모음 열 사이 공백을 설정합니다.")
+                                        .font(.system(size: 15, weight: .medium, design: .rounded))
+                                        .foregroundStyle(Color.black.opacity(0.72))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+
+                                Spacer()
+
+                                Toggle("", isOn: hangulSpacerBinding)
+                                    .labelsHidden()
+                                    .toggleStyle(SwitchToggleStyle(tint: Color.black.opacity(0.78)))
+                            }
+
+                            Text(usesHangulConsonantVowelSpacer ? "현재 켜짐" : "현재 꺼짐")
+                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.black.opacity(0.58))
+                        }
+                        .padding(24)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                                .fill(Color(red: 0.95, green: 0.94, blue: 0.88))
+                        )
+
                         VStack(alignment: .leading, spacing: 16) {
                             Text("⌘ / ⌥ 사용법")
                                 .font(.system(size: 20, weight: .bold, design: .rounded))
@@ -237,6 +354,22 @@ struct ContentView: View {
             .navigationBarTitleDisplayMode(.inline)
         }
     }
+
+    private var hangulSpacerBinding: Binding<Bool> {
+        Binding(
+            get: { usesHangulConsonantVowelSpacer },
+            set: { newValue in
+                usesHangulConsonantVowelSpacer = newValue
+                saveHangulSpacerSetting(newValue)
+            }
+        )
+    }
+
+    private func saveHangulSpacerSetting(_ newValue: Bool) {
+        var settings = CustomKeySettingsStore.load()
+        settings.usesHangulConsonantVowelSpacer = newValue
+        CustomKeySettingsStore.save(settings)
+    }
 }
 
 private struct CustomKeySettingsView: View {
@@ -293,7 +426,8 @@ private struct CustomKeySettingsView: View {
                 }
 
                 Button("기본값으로 되돌리기") {
-                    settings = .default
+                    settings.upper = .upperDefault
+                    settings.lower = .lowerDefault
                     save()
                 }
             }
