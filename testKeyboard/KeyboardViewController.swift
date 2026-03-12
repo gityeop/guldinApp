@@ -1329,6 +1329,25 @@ class KeyboardViewController: UIInputViewController {
         return spacer
     }
 
+    private func matchAlphabetLastRowHeight(
+        _ rowStacks: [UIStackView],
+        in stackView: UIStackView
+    ) {
+        guard rowStacks.count == 4 else {
+            return
+        }
+
+        stackView.distribution = .fill
+
+        rowStacks[0].heightAnchor.constraint(equalTo: rowStacks[1].heightAnchor).isActive = true
+        rowStacks[1].heightAnchor.constraint(equalTo: rowStacks[2].heightAnchor).isActive = true
+        rowStacks[3].heightAnchor.constraint(
+            equalTo: stackView.heightAnchor,
+            multiplier: 0.2,
+            constant: -(KeyboardMetrics.rowSpacing * 4 / 5)
+        ).isActive = true
+    }
+
     private func resetComposingState() {
         currentHangul.afterDelete()
         delegate?.updateDecomposableState(isDecomposable: false)
@@ -1383,10 +1402,12 @@ class KeyboardViewController: UIInputViewController {
         ]
 
         let numberOfRows = 4
+        var rowStacks: [UIStackView] = []
         for row in 0..<numberOfRows {
             let rowStack = UIStackView()
             configureRowStack(rowStack)
             stackView.addArrangedSubview(rowStack)
+            rowStacks.append(rowStack)
 
             if row == 0 {
                 rowStack.topAnchor.constraint(equalTo: stackView.topAnchor, constant: 5).isActive = true // 위쪽 마진 추가
@@ -1468,6 +1489,8 @@ class KeyboardViewController: UIInputViewController {
 
             applyWidthWeights(rowViews, weights: rowWeights)
         }
+
+        matchAlphabetLastRowHeight(rowStacks, in: stackView)
     }
 
     func setupNumberPadLayout(stackView: UIStackView) {

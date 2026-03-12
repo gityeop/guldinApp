@@ -102,6 +102,17 @@ final class KeyboardViewControllerTests: XCTestCase {
         XCTAssertEqual(firstRow.arrangedSubviews.count, 4)
     }
 
+    func testAlphabetLastRowMatchesHangulLastRowHeight() throws {
+        let hangulController = makeController()
+        let alphabetController = makeController(isAlphabetPad: true)
+        let hangulStackView = try keyboardStackView(in: hangulController)
+        let alphabetStackView = try keyboardStackView(in: alphabetController)
+        let hangulLastRow = try XCTUnwrap(hangulStackView.arrangedSubviews.last as? UIStackView)
+        let alphabetLastRow = try XCTUnwrap(alphabetStackView.arrangedSubviews.last as? UIStackView)
+
+        XCTAssertEqual(alphabetLastRow.frame.height, hangulLastRow.frame.height, accuracy: 0.5)
+    }
+
     private func makeController(
         isAlphabetPad: Bool = false,
         isNumberPad: Bool = false,
