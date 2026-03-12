@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldin-primary.dia",
+    "emit-module-dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldin-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldin-primary-emit-module.dia",
+    "pch" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldin-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldin-primary.swiftdeps"
+  },
+  "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/DerivedSources/GeneratedAssetSymbols.swift" : {
+    "const-values" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftconstvalues",
+    "dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/GeneratedAssetSymbols.d",
+    "diagnostics" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/GeneratedAssetSymbols.dia",
+    "index-unit-output-path" : "/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "llvm-bc" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/GeneratedAssetSymbols.bc",
+    "object" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "swift-dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftdeps",
+    "swiftmodule" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/GeneratedAssetSymbols~partial.swiftmodule"
+  },
+  "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/guldin/ContentView.swift" : {
+    "const-values" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView.swiftconstvalues",
+    "dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView.d",
+    "diagnostics" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView.dia",
+    "index-unit-output-path" : "/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView.o",
+    "llvm-bc" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView.bc",
+    "object" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView.o",
+    "swift-dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView.swiftdeps",
+    "swiftmodule" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView~partial.swiftmodule"
+  },
+  "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/guldin/guldinApp.swift" : {
+    "const-values" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldinApp.swiftconstvalues",
+    "dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldinApp.d",
+    "diagnostics" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldinApp.dia",
+    "index-unit-output-path" : "/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldinApp.o",
+    "llvm-bc" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldinApp.bc",
+    "object" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldinApp.o",
+    "swift-dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldinApp.swiftdeps",
+    "swiftmodule" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.build/device/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldinApp~partial.swiftmodule"
+  }
+}

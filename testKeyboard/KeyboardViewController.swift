@@ -401,6 +401,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
     private var temporaryLabel: UILabel?
     private let thresholdDistance: CGFloat = 3.0  // 슬라이드 감도
     private let cursorThreshold: CGFloat = 6
+    private let repeatDeleteWordInterval: TimeInterval = 0.20
     private var pendingDualSwipe: (UISwipeGestureRecognizer.Direction, UISwipeGestureRecognizer.Direction)? // 플래그 변경
     private var repeatTimer: Timer?
     private var lastDirection: String?
@@ -651,9 +652,9 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         }
     }
     private func startRepeatTimer() {
-        
-        stopRepeatTimer() // Ensure any existing timer is stopped
-        repeatTimer = Timer.scheduledTimer(timeInterval: 0.25, target: self, selector: #selector(deleteWordRepeatedly), userInfo: nil, repeats: true)
+        guard repeatTimer == nil else { return }
+
+        repeatTimer = Timer.scheduledTimer(timeInterval: repeatDeleteWordInterval, target: self, selector: #selector(deleteWordRepeatedly), userInfo: nil, repeats: true)
     }
 
     private func stopRepeatTimer() {
