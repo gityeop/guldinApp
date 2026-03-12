@@ -1,0 +1,256 @@
+{
+  "source": "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/guldin/ContentView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Guldin Keyboard",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 148
+        }
+      },
+      {
+        "comment": "",
+        "key": "이 앱은 키보드를 설치한 뒤 설정에서 직접 활성화해야 사용할 수 있습니다.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 152
+        }
+      },
+      {
+        "comment": "",
+        "key": "설치 순서",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 165
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 171
+        }
+      },
+      {
+        "comment": "",
+        "key": "커스텀 키 설정",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 198
+        }
+      },
+      {
+        "comment": "",
+        "key": "리턴 오른쪽 위에 있는 두 개의 커스텀 키에 대해 기본 입력, 위, 아래, 왼쪽 드래그 입력을 원하는 값으로 바꿀 수 있습니다.",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 202
+        }
+      },
+      {
+        "comment": "",
+        "key": "설정 화면 열기",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 208
+        }
+      },
+      {
+        "comment": "",
+        "key": "⌘ / ⌥ 사용법",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 226
+        }
+      },
+      {
+        "comment": "",
+        "key": "⌘ cmd",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 231
+        }
+      },
+      {
+        "comment": "",
+        "key": "탭하면 한글 자판으로 돌아오고, 위로 밀면 숫자 자판, 오른쪽으로 밀면 영문 자판으로 바뀝니다.",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 235
+        }
+      },
+      {
+        "comment": "",
+        "key": "⌥ option",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 244
+        }
+      },
+      {
+        "comment": "",
+        "key": "먼저 누른 뒤 숫자를 입력하고 다음 글자를 누르면 그 글자를 입력한 숫자만큼 반복합니다. 예: ⌥ → 3 → 가",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 248
+        }
+      },
+      {
+        "comment": "",
+        "key": "전체 접근 허용",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 262
+        }
+      },
+      {
+        "comment": "",
+        "key": "현재 키보드는 보조 입력 기능과 사전 기반 처리 때문에 전체 접근 허용이 필요할 수 있습니다. 먼저 기본 입력이 되는지 확인하고, 필요할 때만 켜면 됩니다.",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 266
+        }
+      },
+      {
+        "comment": "",
+        "key": "커스텀 키 설정",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 352
+        }
+      },
+      {
+        "comment": "",
+        "key": "윗 커스텀 키",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 296
+        }
+      },
+      {
+        "comment": "",
+        "key": "윗 키 미리보기",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 303
+        }
+      },
+      {
+        "comment": "",
+        "key": "아랫 커스텀 키",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 315
+        }
+      },
+      {
+        "comment": "",
+        "key": "아랫 키 미리보기",
+        "location": {
+          "startingColumn": 21,
+          "startingLine": 322
+        }
+      },
+      {
+        "comment": "",
+        "key": "리턴 위에 있는 오른쪽 커스텀 키 2개를 설정합니다. 이모지뿐 아니라 자주 쓰는 문구처럼 여러 글자도 그대로 입력할 수 있습니다.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 293
+        }
+      },
+      {
+        "comment": "",
+        "key": "그냥 누르기",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 297
+        }
+      },
+      {
+        "comment": "",
+        "key": "위로 드래그",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 298
+        }
+      },
+      {
+        "comment": "",
+        "key": "아래로 드래그",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 299
+        }
+      },
+      {
+        "comment": "",
+        "key": "왼쪽으로 드래그",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 300
+        }
+      },
+      {
+        "comment": "",
+        "key": "그냥 누르기",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 316
+        }
+      },
+      {
+        "comment": "",
+        "key": "위로 드래그",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 317
+        }
+      },
+      {
+        "comment": "",
+        "key": "아래로 드래그",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 318
+        }
+      },
+      {
+        "comment": "",
+        "key": "왼쪽으로 드래그",
+        "location": {
+          "startingColumn": 27,
+          "startingLine": 319
+        }
+      },
+      {
+        "comment": "",
+        "key": "저장",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 335
+        }
+      },
+      {
+        "comment": "",
+        "key": "기본값으로 되돌리기",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 339
+        }
+      },
+      {
+        "comment": "",
+        "key": "저장되었습니다. 키보드를 다시 열면 바로 반영됩니다.",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 347
+        }
+      }
+    ]
+  },
+  "version": 1
+}

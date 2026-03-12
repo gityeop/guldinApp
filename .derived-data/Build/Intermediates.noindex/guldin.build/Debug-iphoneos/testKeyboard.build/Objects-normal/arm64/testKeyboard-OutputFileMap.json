@@ -1,0 +1,19 @@
+{
+  "" : {
+    "diagnostics" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/testKeyboard-primary.dia",
+    "emit-module-dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/testKeyboard-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/testKeyboard-primary-emit-module.dia",
+    "pch" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/testKeyboard-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/testKeyboard-primary.swiftdeps"
+  },
+  "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/testKeyboard/KeyboardViewController.swift" : {
+    "const-values" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/KeyboardViewController.swiftconstvalues",
+    "dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/KeyboardViewController.d",
+    "diagnostics" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/KeyboardViewController.dia",
+    "index-unit-output-path" : "/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/KeyboardViewController.o",
+    "llvm-bc" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/KeyboardViewController.bc",
+    "object" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/KeyboardViewController.o",
+    "swift-dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/KeyboardViewController.swiftdeps",
+    "swiftmodule" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/KeyboardViewController~partial.swiftmodule"
+  }
+}

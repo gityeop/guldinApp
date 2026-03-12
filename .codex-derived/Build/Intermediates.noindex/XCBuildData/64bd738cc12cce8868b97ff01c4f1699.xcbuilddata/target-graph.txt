@@ -1,0 +1,4 @@
+Target dependency graph (2 targets)
+Target 'guldin' in project 'guldin'
+➜ Explicit dependency on target 'testKeyboard' in project 'guldin'
+Target 'testKeyboard' in project 'guldin' (no dependencies)

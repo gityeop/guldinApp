@@ -1,0 +1,6 @@
+Target dependency graph (3 targets)
+Target 'kiwi_static' in project 'kiwi'
+➜ Explicit dependency on target 'streamvbyte' in project 'kiwi'
+➜ Explicit dependency on target 'ZERO_CHECK' in project 'kiwi'
+Target 'ZERO_CHECK' in project 'kiwi' (no dependencies)
+Target 'streamvbyte' in project 'kiwi' (no dependencies)

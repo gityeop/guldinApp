@@ -1,0 +1,5 @@
+module Kiwi {
+    header "capi.h"
+    header "Macro.h"
+    export *
+}

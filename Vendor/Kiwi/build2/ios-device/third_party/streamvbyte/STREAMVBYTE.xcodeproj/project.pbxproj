@@ -1,0 +1,926 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXAggregateTarget section */
+		633D3D4CD25C95FF991D453B /* install */ = {
+			isa = PBXAggregateTarget;
+			buildConfigurationList = CD083F169CE74C7D85DDBFB1 /* Build configuration list for PBXAggregateTarget "install" */;
+			buildPhases = (
+				93426DA6A4AC2C2AC9CE883C /* CMake PostBuild Rules */,
+			);
+			dependencies = (
+				8AFE2E3D3B554F008CF0F5F9 /* PBXTargetDependency */,
+			);
+			name = install;
+			productName = install;
+		};
+		90DB19BD095F7913D20D9098 /* ZERO_CHECK */ = {
+			isa = PBXAggregateTarget;
+			buildConfigurationList = CD6CB989A7944B8A8362E5F1 /* Build configuration list for PBXAggregateTarget "ZERO_CHECK" */;
+			buildPhases = (
+				97F0091D79CB76FF9C910016 /* Generate CMakeFiles/ZERO_CHECK */,
+			);
+			dependencies = (
+			);
+			name = ZERO_CHECK;
+			productName = ZERO_CHECK;
+		};
+		F835959066CF92F370102142 /* ALL_BUILD */ = {
+			isa = PBXAggregateTarget;
+			buildConfigurationList = F5D6CFE0E55D45F89DA7940D /* Build configuration list for PBXAggregateTarget "ALL_BUILD" */;
+			buildPhases = (
+				B6EF9E254601E44B000E4A83 /* Generate CMakeFiles/ALL_BUILD */,
+			);
+			dependencies = (
+				278894BECF664E628176E255 /* PBXTargetDependency */,
+				70665EF268074B938791FA40 /* PBXTargetDependency */,
+			);
+			name = ALL_BUILD;
+			productName = ALL_BUILD;
+		};
+/* End PBXAggregateTarget section */
+
+/* Begin PBXBuildFile section */
+		1C3F08BF4D6843308FEC34BC /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbytedelta_decode.c */ = {isa = PBXBuildFile; fileRef = B36C5C34BD1D4B6EA7359B97 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbytedelta_decode.c */; };
+		4010F873C13C4165BC6C1411 /* /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/CMakeFiles/streamvbyte.dir/Info.plist */ = {isa = PBXBuildFile; fileRef = 9C98D507190548CEB50C6ECF /* /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/CMakeFiles/streamvbyte.dir/Info.plist */; };
+		7CCE1A2CC1B84323A9075836 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/CMakeLists.txt */ = {isa = PBXBuildFile; fileRef = 524902552C4440D38E59052B /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/CMakeLists.txt */; };
+		9FF2329465A64A7DB63B25DA /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_0124_decode.c */ = {isa = PBXBuildFile; fileRef = 3694CD0453B94CD69E1EB288 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_0124_decode.c */; };
+		BC5FA0D8D980479CAE6A66CB /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_0124_encode.c */ = {isa = PBXBuildFile; fileRef = 9E8C384EE7FC476887CD1C16 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_0124_encode.c */; };
+		D41F97A4B3CC4B3182653DB8 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_zigzag.c */ = {isa = PBXBuildFile; fileRef = 1703E9EC94BE43CFA80742D5 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_zigzag.c */; };
+		D49E06600EBF4612B655D8E3 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_decode.c */ = {isa = PBXBuildFile; fileRef = 371E0BA56FA14ADBBA445609 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_decode.c */; };
+		DF82218592954E7BAF8393B0 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbytedelta_encode.c */ = {isa = PBXBuildFile; fileRef = DBDDBAAABDEC4CDC848C9DCC /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbytedelta_encode.c */; };
+		E26F9FF23B454D76889AAF55 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_encode.c */ = {isa = PBXBuildFile; fileRef = 919D0471B96748218194BF2B /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_encode.c */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXBuildStyle section */
+		0453C63F28F04FD2B9FECCD6 /* MinSizeRel */ = {
+			isa = PBXBuildStyle;
+			buildSettings = {
+				COPY_PHASE_STRIP = NO;
+			};
+			name = MinSizeRel;
+		};
+		45BA0F52F2DC4E1384C3D25C /* Release */ = {
+			isa = PBXBuildStyle;
+			buildSettings = {
+				COPY_PHASE_STRIP = NO;
+			};
+			name = Release;
+		};
+		DC428576B5AF4DC0895F618D /* RelWithDebInfo */ = {
+			isa = PBXBuildStyle;
+			buildSettings = {
+				COPY_PHASE_STRIP = NO;
+			};
+			name = RelWithDebInfo;
+		};
+		ECC254D5497445E4BFADFF97 /* Debug */ = {
+			isa = PBXBuildStyle;
+			buildSettings = {
+				COPY_PHASE_STRIP = NO;
+			};
+			name = Debug;
+		};
+/* End PBXBuildStyle section */
+
+/* Begin PBXContainerItemProxy section */
+		15DB6B5DD85940CF9ED1F16C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 13C123A60B2D499494F8A37C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 90DB19BD095F7913D20D9098;
+			remoteInfo = ZERO_CHECK;
+		};
+		3FE91018531C443CACC4748E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 13C123A60B2D499494F8A37C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 90DB19BD095F7913D20D9098;
+			remoteInfo = ZERO_CHECK;
+		};
+		A2B36879E40D4AE59E1733A1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 13C123A60B2D499494F8A37C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F835959066CF92F370102142;
+			remoteInfo = ALL_BUILD;
+		};
+		DD40DF61722B4C969F9CD937 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 13C123A60B2D499494F8A37C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7F8BA823879D2147189CF669;
+			remoteInfo = streamvbyte;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0A854E7158704EB8BEEB41DA /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/CMakeLists.txt */ = {isa = PBXFileReference; explicitFileType = sourcecode.text; fileEncoding = 4; name = CMakeLists.txt; path = CMakeLists.txt; sourceTree = SOURCE_ROOT; };
+		1703E9EC94BE43CFA80742D5 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_zigzag.c */ = {isa = PBXFileReference; explicitFileType = sourcecode.c.c; fileEncoding = 4; name = streamvbyte_zigzag.c; path = src/streamvbyte_zigzag.c; sourceTree = SOURCE_ROOT; };
+		3694CD0453B94CD69E1EB288 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_0124_decode.c */ = {isa = PBXFileReference; explicitFileType = sourcecode.c.c; fileEncoding = 4; name = streamvbyte_0124_decode.c; path = src/streamvbyte_0124_decode.c; sourceTree = SOURCE_ROOT; };
+		371E0BA56FA14ADBBA445609 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_decode.c */ = {isa = PBXFileReference; explicitFileType = sourcecode.c.c; fileEncoding = 4; name = streamvbyte_decode.c; path = src/streamvbyte_decode.c; sourceTree = SOURCE_ROOT; };
+		524902552C4440D38E59052B /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/CMakeLists.txt */ = {isa = PBXFileReference; explicitFileType = sourcecode.text; fileEncoding = 4; name = CMakeLists.txt; path = CMakeLists.txt; sourceTree = SOURCE_ROOT; };
+		919D0471B96748218194BF2B /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_encode.c */ = {isa = PBXFileReference; explicitFileType = sourcecode.c.c; fileEncoding = 4; name = streamvbyte_encode.c; path = src/streamvbyte_encode.c; sourceTree = SOURCE_ROOT; };
+		9C98D507190548CEB50C6ECF /* /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/CMakeFiles/streamvbyte.dir/Info.plist */ = {isa = PBXFileReference; explicitFileType = sourcecode.text.plist; fileEncoding = 4; name = Info.plist; path = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/CMakeFiles/streamvbyte.dir/Info.plist"; sourceTree = "<absolute>"; };
+		9E8C384EE7FC476887CD1C16 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_0124_encode.c */ = {isa = PBXFileReference; explicitFileType = sourcecode.c.c; fileEncoding = 4; name = streamvbyte_0124_encode.c; path = src/streamvbyte_0124_encode.c; sourceTree = SOURCE_ROOT; };
+		B36C5C34BD1D4B6EA7359B97 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbytedelta_decode.c */ = {isa = PBXFileReference; explicitFileType = sourcecode.c.c; fileEncoding = 4; name = streamvbytedelta_decode.c; path = src/streamvbytedelta_decode.c; sourceTree = SOURCE_ROOT; };
+		CF36A3F189484EC6BCA759DF /* streamvbyte */ = {isa = PBXFileReference; explicitFileType = archive.ar; path = libstreamvbyte.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		DBDDBAAABDEC4CDC848C9DCC /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbytedelta_encode.c */ = {isa = PBXFileReference; explicitFileType = sourcecode.c.c; fileEncoding = 4; name = streamvbytedelta_encode.c; path = src/streamvbytedelta_encode.c; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		64A7DC49221044CD9E3BD0DC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		26F2A4C9F43048A393343E89 /* CMake Rules */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = "CMake Rules";
+			sourceTree = "<group>";
+		};
+		6635FEF83D6A4628A6A1FC54 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				9C98D507190548CEB50C6ECF /* /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/CMakeFiles/streamvbyte.dir/Info.plist */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		7C81FAA709A54FC9AF4BC0FB /* Source Files */ = {
+			isa = PBXGroup;
+			children = (
+				3694CD0453B94CD69E1EB288 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_0124_decode.c */,
+				9E8C384EE7FC476887CD1C16 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_0124_encode.c */,
+				371E0BA56FA14ADBBA445609 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_decode.c */,
+				919D0471B96748218194BF2B /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_encode.c */,
+				1703E9EC94BE43CFA80742D5 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_zigzag.c */,
+				B36C5C34BD1D4B6EA7359B97 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbytedelta_decode.c */,
+				DBDDBAAABDEC4CDC848C9DCC /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbytedelta_encode.c */,
+			);
+			name = "Source Files";
+			sourceTree = "<group>";
+		};
+		8DB25D35FA0F4AF98F4570E6 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		9168C2BF9EB64B6191CACFF8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				CF36A3F189484EC6BCA759DF /* streamvbyte */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AC7A123CCAB24383B4B4DE67 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		CEED3FB01F8347199CDB5AF4 /* streamvbyte */ = {
+			isa = PBXGroup;
+			children = (
+				7C81FAA709A54FC9AF4BC0FB /* Source Files */,
+				6635FEF83D6A4628A6A1FC54 /* Resources */,
+				524902552C4440D38E59052B /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/CMakeLists.txt */,
+			);
+			name = streamvbyte;
+			sourceTree = "<group>";
+		};
+		CFBE92B6EEA74D778F4FBDDC /* ALL_BUILD */ = {
+			isa = PBXGroup;
+			children = (
+				26F2A4C9F43048A393343E89 /* CMake Rules */,
+				0A854E7158704EB8BEEB41DA /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/CMakeLists.txt */,
+			);
+			name = ALL_BUILD;
+			sourceTree = "<group>";
+		};
+		E47540DA519B4D2BB9301DBE = {
+			isa = PBXGroup;
+			children = (
+				CEED3FB01F8347199CDB5AF4 /* streamvbyte */,
+				CFBE92B6EEA74D778F4FBDDC /* ALL_BUILD */,
+				9168C2BF9EB64B6191CACFF8 /* Products */,
+				8DB25D35FA0F4AF98F4570E6 /* Frameworks */,
+				AC7A123CCAB24383B4B4DE67 /* Resources */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7F8BA823879D2147189CF669 /* streamvbyte */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CF70FC33915C4016A755D645 /* Build configuration list for PBXNativeTarget "streamvbyte" */;
+			buildPhases = (
+				5FAF16A81E164DB8AE54765F /* Sources */,
+				64A7DC49221044CD9E3BD0DC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7712EDDDD55C41B38231320E /* PBXTargetDependency */,
+			);
+			name = streamvbyte;
+			productName = streamvbyte;
+			productReference = CF36A3F189484EC6BCA759DF /* streamvbyte */;
+			productType = "com.apple.product-type.library.static";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		13C123A60B2D499494F8A37C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2630;
+			};
+			buildConfigurationList = 44E5BE2C98F047D3A14B9A41 /* Build configuration list for PBXProject "STREAMVBYTE" */;
+			buildSettings = {
+			};
+			buildStyles = (
+				ECC254D5497445E4BFADFF97 /* Debug */,
+				45BA0F52F2DC4E1384C3D25C /* Release */,
+				0453C63F28F04FD2B9FECCD6 /* MinSizeRel */,
+				DC428576B5AF4DC0895F618D /* RelWithDebInfo */,
+			);
+			compatibilityVersion = "Xcode 3.2";
+			hasScannedForEncodings = 0;
+			mainGroup = E47540DA519B4D2BB9301DBE;
+			projectDirPath = "/tmp/kiwi-full.KZmVD3/third_party/streamvbyte";
+			projectRoot = "";
+			targets = (
+				F835959066CF92F370102142 /* ALL_BUILD */,
+				90DB19BD095F7913D20D9098 /* ZERO_CHECK */,
+				633D3D4CD25C95FF991D453B /* install */,
+				7F8BA823879D2147189CF669 /* streamvbyte */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3C0110FC8322DE7E50886E21 = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# shell script goes here
+exit 0";
+			showEnvVarsInLog = 0;
+		};
+		87AF4882E018677E2624B544 = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# shell script goes here
+exit 0";
+			showEnvVarsInLog = 0;
+		};
+		93426DA6A4AC2C2AC9CE883C /* CMake PostBuild Rules */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "CMake PostBuild Rules";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e
+if test \"$CONFIGURATION\" = \"Debug\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  /opt/homebrew/Cellar/cmake/3.30.2/bin/cmake -DBUILD_TYPE=$CONFIGURATION -DEFFECTIVE_PLATFORM_NAME=$EFFECTIVE_PLATFORM_NAME -P cmake_install.cmake
+fi
+if test \"$CONFIGURATION\" = \"Release\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  /opt/homebrew/Cellar/cmake/3.30.2/bin/cmake -DBUILD_TYPE=$CONFIGURATION -DEFFECTIVE_PLATFORM_NAME=$EFFECTIVE_PLATFORM_NAME -P cmake_install.cmake
+fi
+if test \"$CONFIGURATION\" = \"MinSizeRel\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  /opt/homebrew/Cellar/cmake/3.30.2/bin/cmake -DBUILD_TYPE=$CONFIGURATION -DEFFECTIVE_PLATFORM_NAME=$EFFECTIVE_PLATFORM_NAME -P cmake_install.cmake
+fi
+if test \"$CONFIGURATION\" = \"RelWithDebInfo\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  /opt/homebrew/Cellar/cmake/3.30.2/bin/cmake -DBUILD_TYPE=$CONFIGURATION -DEFFECTIVE_PLATFORM_NAME=$EFFECTIVE_PLATFORM_NAME -P cmake_install.cmake
+fi
+";
+			showEnvVarsInLog = 0;
+		};
+		97F0091D79CB76FF9C910016 /* Generate CMakeFiles/ZERO_CHECK */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Generate CMakeFiles/ZERO_CHECK";
+			outputPaths = (
+"/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/CMakeFiles/ZERO_CHECK"			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e
+if test \"$CONFIGURATION\" = \"Debug\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  make -f /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/CMakeScripts/ReRunCMake.make
+fi
+if test \"$CONFIGURATION\" = \"Release\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  make -f /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/CMakeScripts/ReRunCMake.make
+fi
+if test \"$CONFIGURATION\" = \"MinSizeRel\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  make -f /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/CMakeScripts/ReRunCMake.make
+fi
+if test \"$CONFIGURATION\" = \"RelWithDebInfo\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  make -f /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/CMakeScripts/ReRunCMake.make
+fi
+";
+			showEnvVarsInLog = 0;
+		};
+		9B50530E35CC49C82C2FACCF = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# shell script goes here
+exit 0";
+			showEnvVarsInLog = 0;
+		};
+		B6EF9E254601E44B000E4A83 /* Generate CMakeFiles/ALL_BUILD */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Generate CMakeFiles/ALL_BUILD";
+			outputPaths = (
+"/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/CMakeFiles/ALL_BUILD"			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e
+if test \"$CONFIGURATION\" = \"Debug\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  echo Build\\ all\\ projects
+fi
+if test \"$CONFIGURATION\" = \"Release\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  echo Build\\ all\\ projects
+fi
+if test \"$CONFIGURATION\" = \"MinSizeRel\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  echo Build\\ all\\ projects
+fi
+if test \"$CONFIGURATION\" = \"RelWithDebInfo\"; then :
+  cd /Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte
+  echo Build\\ all\\ projects
+fi
+";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5FAF16A81E164DB8AE54765F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9FF2329465A64A7DB63B25DA /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_0124_decode.c */,
+				BC5FA0D8D980479CAE6A66CB /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_0124_encode.c */,
+				D49E06600EBF4612B655D8E3 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_decode.c */,
+				E26F9FF23B454D76889AAF55 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_encode.c */,
+				D41F97A4B3CC4B3182653DB8 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbyte_zigzag.c */,
+				1C3F08BF4D6843308FEC34BC /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbytedelta_decode.c */,
+				DF82218592954E7BAF8393B0 /* /tmp/kiwi-full.KZmVD3/third_party/streamvbyte/src/streamvbytedelta_encode.c */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		278894BECF664E628176E255 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7F8BA823879D2147189CF669 /* streamvbyte */;
+			targetProxy = DD40DF61722B4C969F9CD937 /* PBXContainerItemProxy */;
+		};
+		70665EF268074B938791FA40 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 90DB19BD095F7913D20D9098 /* ZERO_CHECK */;
+			targetProxy = 3FE91018531C443CACC4748E /* PBXContainerItemProxy */;
+		};
+		7712EDDDD55C41B38231320E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 90DB19BD095F7913D20D9098 /* ZERO_CHECK */;
+			targetProxy = 15DB6B5DD85940CF9ED1F16C /* PBXContainerItemProxy */;
+		};
+		8AFE2E3D3B554F008CF0F5F9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F835959066CF92F370102142 /* ALL_BUILD */;
+			targetProxy = A2B36879E40D4AE59E1733A1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		074FF13E10F048E3B7321E85 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				COMBINE_HIDPI_IMAGES = YES;
+				CONFIGURATION_BUILD_DIR = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/Debug${EFFECTIVE_PLATFORM_NAME}";
+				EXECUTABLE_PREFIX = lib;
+				EXECUTABLE_SUFFIX = .a;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				HEADER_SEARCH_PATHS = ("/tmp/kiwi-full.KZmVD3/include","/tmp/kiwi-full.KZmVD3/third_party/tclap/include","/tmp/kiwi-full.KZmVD3/third_party/cpp-btree","/tmp/kiwi-full.KZmVD3/third_party/eigen","/tmp/kiwi-full.KZmVD3/third_party/json/include","/tmp/kiwi-full.KZmVD3/third_party/streamvbyte/include","$(inherited)");
+				INSTALL_PATH = "";
+				LIBRARY_STYLE = STATIC;
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_CFLAGS = ("   '-std=gnu99' -fPIC -Wall ","$(inherited)");
+				OTHER_LIBTOOLFLAGS = ("");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = streamvbyte;
+				SECTORDER_FLAGS = "";
+				TARGET_TEMP_DIR = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/build/streamvbyte.build/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = Debug;
+		};
+		17875D4157A241CA9B7F394D /* RelWithDebInfo */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SYMROOT = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/build";
+			};
+			name = RelWithDebInfo;
+		};
+		1B26229C06ED40298651AC54 /* RelWithDebInfo */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = ZERO_CHECK;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = RelWithDebInfo;
+		};
+		213A7EBC489546B8B94DE686 /* MinSizeRel */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = ALL_BUILD;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = MinSizeRel;
+		};
+		282C28D338B64836AA003B42 /* RelWithDebInfo */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				COMBINE_HIDPI_IMAGES = YES;
+				CONFIGURATION_BUILD_DIR = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/RelWithDebInfo${EFFECTIVE_PLATFORM_NAME}";
+				EXECUTABLE_PREFIX = lib;
+				EXECUTABLE_SUFFIX = .a;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 2;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				HEADER_SEARCH_PATHS = ("/tmp/kiwi-full.KZmVD3/include","/tmp/kiwi-full.KZmVD3/third_party/tclap/include","/tmp/kiwi-full.KZmVD3/third_party/cpp-btree","/tmp/kiwi-full.KZmVD3/third_party/eigen","/tmp/kiwi-full.KZmVD3/third_party/json/include","/tmp/kiwi-full.KZmVD3/third_party/streamvbyte/include","$(inherited)");
+				INSTALL_PATH = "";
+				LIBRARY_STYLE = STATIC;
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_CFLAGS = ("       -DNDEBUG '-std=gnu99' -fPIC -Wall ","$(inherited)");
+				OTHER_LIBTOOLFLAGS = ("");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = streamvbyte;
+				SECTORDER_FLAGS = "";
+				TARGET_TEMP_DIR = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/build/streamvbyte.build/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = RelWithDebInfo;
+		};
+		384E87A2BD664284AE51225D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = install;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = Release;
+		};
+		3BED1A03E1394077A7D8458B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = ALL_BUILD;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = Release;
+		};
+		44CD91F77D1A443F869014D9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = ZERO_CHECK;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = Release;
+		};
+		52934E9C2A7F47AFA32864F0 /* MinSizeRel */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = ZERO_CHECK;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = MinSizeRel;
+		};
+		621A5BA3BBBC47E5AA4A3886 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SYMROOT = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/build";
+			};
+			name = Release;
+		};
+		65F5F6F208A24AC1BA8BA753 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = ALL_BUILD;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = Debug;
+		};
+		7BEDFCE2D6EB44009DEE95A3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = install;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = Debug;
+		};
+		8EEB48D610E14B11AED13F64 /* MinSizeRel */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				COMBINE_HIDPI_IMAGES = YES;
+				CONFIGURATION_BUILD_DIR = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/MinSizeRel${EFFECTIVE_PLATFORM_NAME}";
+				EXECUTABLE_PREFIX = lib;
+				EXECUTABLE_SUFFIX = .a;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = NO;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = s;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				HEADER_SEARCH_PATHS = ("/tmp/kiwi-full.KZmVD3/include","/tmp/kiwi-full.KZmVD3/third_party/tclap/include","/tmp/kiwi-full.KZmVD3/third_party/cpp-btree","/tmp/kiwi-full.KZmVD3/third_party/eigen","/tmp/kiwi-full.KZmVD3/third_party/json/include","/tmp/kiwi-full.KZmVD3/third_party/streamvbyte/include","$(inherited)");
+				INSTALL_PATH = "";
+				LIBRARY_STYLE = STATIC;
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_CFLAGS = ("    -DNDEBUG '-std=gnu99' -fPIC -Wall ","$(inherited)");
+				OTHER_LIBTOOLFLAGS = ("");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = streamvbyte;
+				SECTORDER_FLAGS = "";
+				TARGET_TEMP_DIR = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/build/streamvbyte.build/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = MinSizeRel;
+		};
+		94FC24F84BBF4408AE85EDD2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = ZERO_CHECK;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = Debug;
+		};
+		951A17A5E71149C28BBC144F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				COMBINE_HIDPI_IMAGES = YES;
+				CONFIGURATION_BUILD_DIR = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/third_party/streamvbyte/Release${EFFECTIVE_PLATFORM_NAME}";
+				EXECUTABLE_PREFIX = lib;
+				EXECUTABLE_SUFFIX = .a;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = NO;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 3;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				HEADER_SEARCH_PATHS = ("/tmp/kiwi-full.KZmVD3/include","/tmp/kiwi-full.KZmVD3/third_party/tclap/include","/tmp/kiwi-full.KZmVD3/third_party/cpp-btree","/tmp/kiwi-full.KZmVD3/third_party/eigen","/tmp/kiwi-full.KZmVD3/third_party/json/include","/tmp/kiwi-full.KZmVD3/third_party/streamvbyte/include","$(inherited)");
+				INSTALL_PATH = "";
+				LIBRARY_STYLE = STATIC;
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_CFLAGS = ("    -DNDEBUG '-std=gnu99' -fPIC -Wall ","$(inherited)");
+				OTHER_LIBTOOLFLAGS = ("");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = streamvbyte;
+				SECTORDER_FLAGS = "";
+				TARGET_TEMP_DIR = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/build/streamvbyte.build/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = Release;
+		};
+		A33DE9156E61498FA0A92D1A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				SDKROOT = iphoneos;
+				SYMROOT = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/build";
+			};
+			name = Debug;
+		};
+		ABD8A7E8614D4EF596048304 /* RelWithDebInfo */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = install;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = RelWithDebInfo;
+		};
+		E15CA96012F34A48994F1481 /* MinSizeRel */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SYMROOT = "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/Vendor/Kiwi/build2/ios-device/build";
+			};
+			name = MinSizeRel;
+		};
+		EFF1C5AF249440C0B3858C9E /* MinSizeRel */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = install;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = MinSizeRel;
+		};
+		F1EF0F4D4479412DB5B92C65 /* RelWithDebInfo */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_INLINES_ARE_PRIVATE_EXTERN = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("'CMAKE_INTDIR=\"$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)\"'","$(inherited)");
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				INSTALL_PATH = "";
+				OTHER_LDFLAGS = ("","$(inherited)");
+				OTHER_REZFLAGS = "";
+				PRODUCT_NAME = ALL_BUILD;
+				SECTORDER_FLAGS = "";
+				USE_HEADERMAP = NO;
+				WARNING_CFLAGS = ("$(inherited)");
+			};
+			name = RelWithDebInfo;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		44E5BE2C98F047D3A14B9A41 /* Build configuration list for PBXProject "STREAMVBYTE" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A33DE9156E61498FA0A92D1A /* Debug */,
+				621A5BA3BBBC47E5AA4A3886 /* Release */,
+				E15CA96012F34A48994F1481 /* MinSizeRel */,
+				17875D4157A241CA9B7F394D /* RelWithDebInfo */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CD083F169CE74C7D85DDBFB1 /* Build configuration list for PBXAggregateTarget "install" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7BEDFCE2D6EB44009DEE95A3 /* Debug */,
+				384E87A2BD664284AE51225D /* Release */,
+				EFF1C5AF249440C0B3858C9E /* MinSizeRel */,
+				ABD8A7E8614D4EF596048304 /* RelWithDebInfo */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CD6CB989A7944B8A8362E5F1 /* Build configuration list for PBXAggregateTarget "ZERO_CHECK" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				94FC24F84BBF4408AE85EDD2 /* Debug */,
+				44CD91F77D1A443F869014D9 /* Release */,
+				52934E9C2A7F47AFA32864F0 /* MinSizeRel */,
+				1B26229C06ED40298651AC54 /* RelWithDebInfo */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CF70FC33915C4016A755D645 /* Build configuration list for PBXNativeTarget "streamvbyte" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				074FF13E10F048E3B7321E85 /* Debug */,
+				951A17A5E71149C28BBC144F /* Release */,
+				8EEB48D610E14B11AED13F64 /* MinSizeRel */,
+				282C28D338B64836AA003B42 /* RelWithDebInfo */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F5D6CFE0E55D45F89DA7940D /* Build configuration list for PBXAggregateTarget "ALL_BUILD" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				65F5F6F208A24AC1BA8BA753 /* Debug */,
+				3BED1A03E1394077A7D8458B /* Release */,
+				213A7EBC489546B8B94DE686 /* MinSizeRel */,
+				F1EF0F4D4479412DB5B92C65 /* RelWithDebInfo */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 13C123A60B2D499494F8A37C /* Project object */;
+}
