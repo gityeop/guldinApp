@@ -18,11 +18,11 @@
 		</data>
 		<key>PlugIns/testKeyboard.appex/_CodeSignature/CodeResources</key>
 		<data>
-		DAZnulMsRvDScmxlK14N2UuoVOY=
+		/dQEQ4x3mIRnLLe4DROGPGZ8iWQ=
 		</data>
 		<key>PlugIns/testKeyboard.appex/__preview.dylib</key>
 		<data>
-		NxV2XvSpHrQeR+j8dokq5opXNUg=
+		4LnXrcFfjXn610RKb1/xT4eF15k=
 		</data>
 		<key>PlugIns/testKeyboard.appex/embedded.mobileprovision</key>
 		<data>
@@ -30,15 +30,15 @@
 		</data>
 		<key>PlugIns/testKeyboard.appex/testKeyboard</key>
 		<data>
-		ybz7L+0ewCgKhgBgEHLguaAYo9A=
+		VNnDjPrpfcKsYnkZyIB6f5QlqTc=
 		</data>
 		<key>PlugIns/testKeyboard.appex/testKeyboard.debug.dylib</key>
 		<data>
-		LPsAJ0Gy18km5oiGR2KN2Qw7qq8=
+		FWmB/3EBfpx40wjoc0nCytkqJHY=
 		</data>
 		<key>__preview.dylib</key>
 		<data>
-		6Sa1Zj3KaN9OCQC1DeumQOFxCs8=
+		Tg40au0J+KEDu0ATbjIY3hwljCw=
 		</data>
 		<key>embedded.mobileprovision</key>
 		<data>
@@ -46,7 +46,7 @@
 		</data>
 		<key>guldin.debug.dylib</key>
 		<data>
-		CTl4WnNUe6XwQ23Df+o24mPzOUA=
+		85l0F0Gxy2BplaM3L0wbfOKfSQE=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -62,14 +62,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			BEHjPx3Av0aqISoy2o5hu7+BkBpuOUIx2rPfp/uqqF0=
+			drFIaXkXGagTLtA49FZcLEUBHMMskdebyv3U2NuXwOk=
 			</data>
 		</dict>
 		<key>PlugIns/testKeyboard.appex/__preview.dylib</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			gbklcTOzQn75JPIQHkeAG9kbFjZwnPBKehpG2S2AHjY=
+			XmoYCjLiXFTqlQmEBv7PKAnZSft4LaakEUb+tR6lA8Y=
 			</data>
 		</dict>
 		<key>PlugIns/testKeyboard.appex/embedded.mobileprovision</key>
@@ -83,21 +83,21 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			PE/hzmgwC6OSmF+wSbbLPbKH85TBtOuNFNhuYhAH8Ao=
+			wE2wctvXI6BqPA18MYcTzzB2ghJvQqOV4Oml15DRYOQ=
 			</data>
 		</dict>
 		<key>PlugIns/testKeyboard.appex/testKeyboard.debug.dylib</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			2JtS8ICrkklsP2+BjLosI9IMhRPtVyqu7CVPvmtVmTA=
+			NthR64MmfwMqG+Su+7a7ANINSvss8qcYkcgukwgjlWI=
 			</data>
 		</dict>
 		<key>__preview.dylib</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			C75xd1GdpEZX0/auq3yMGzMcBhFNvwNhXMQj3Kewuwk=
+			8tByKu9KItHbjT420/LftEN0kazz3ykys8vLWLi/9DM=
 			</data>
 		</dict>
 		<key>embedded.mobileprovision</key>
@@ -111,7 +111,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			W/98aXeDbidCEIOUOQSL0H9Rm3n2VN5cfOFU8OMx5bU=
+			alL+ZQarmxKWKKT/iPbgxUW8qH+WAf0Ew/LuJwZy5xM=
 			</data>
 		</dict>
 	</dict>

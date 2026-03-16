@@ -6,7 +6,7 @@
     "pch" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/testKeyboard-primary-Bridging-header.pch",
     "swift-dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/testKeyboard-primary.swiftdeps"
   },
-  "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/testKeyboard/KeyboardViewController.swift" : {
+  "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/testKeyboard/KeyboardViewController.swift" : {
     "const-values" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/KeyboardViewController.swiftconstvalues",
     "dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/KeyboardViewController.d",
     "diagnostics" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/testKeyboard.build/Objects-normal/arm64/KeyboardViewController.dia",

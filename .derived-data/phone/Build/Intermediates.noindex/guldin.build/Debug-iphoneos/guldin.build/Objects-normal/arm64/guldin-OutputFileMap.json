@@ -16,7 +16,7 @@
     "swift-dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/GeneratedAssetSymbols.swiftdeps",
     "swiftmodule" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/GeneratedAssetSymbols~partial.swiftmodule"
   },
-  "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/guldin/ContentView.swift" : {
+  "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/guldin/ContentView.swift" : {
     "const-values" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView.swiftconstvalues",
     "dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView.d",
     "diagnostics" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView.dia",
@@ -26,7 +26,7 @@
     "swift-dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView.swiftdeps",
     "swiftmodule" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/ContentView~partial.swiftmodule"
   },
-  "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/guldin/guldinApp.swift" : {
+  "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/guldin/guldinApp.swift" : {
     "const-values" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldinApp.swiftconstvalues",
     "dependencies" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldinApp.d",
     "diagnostics" : "/Users/imsang-yeob/문서/Coding/guldin_keyboard/guldin/.derived-data/phone/Build/Intermediates.noindex/guldin.build/Debug-iphoneos/guldin.build/Objects-normal/arm64/guldinApp.dia",

@@ -1024,6 +1024,60 @@ protocol KeyboardViewControllerDelegate: AnyObject {
     func requestJustPreviousCharacter() -> Character?
 }
 
+struct HangulCompositionStep {
+    let snapshot: HangulMaker.Snapshot
+    let visibleText: String
+}
+
+struct HangulCompositionSession {
+    private(set) var visibleText = ""
+    private(set) var steps: [HangulCompositionStep] = []
+
+    var currentStep: HangulCompositionStep? {
+        steps.last
+    }
+
+    var isEmpty: Bool {
+        steps.isEmpty
+    }
+
+    mutating func reset() {
+        visibleText = ""
+        steps.removeAll()
+    }
+
+    mutating func recordStep(
+        result: Int,
+        insertedText: String,
+        snapshot: HangulMaker.Snapshot
+    ) {
+        guard !insertedText.isEmpty else {
+            return
+        }
+
+        if (result == 1 || result == 2), !visibleText.isEmpty {
+            visibleText.removeLast()
+        }
+
+        visibleText.append(insertedText)
+        steps.append(
+            HangulCompositionStep(
+                snapshot: snapshot,
+                visibleText: visibleText
+            )
+        )
+    }
+
+    mutating func popLastStep() -> (current: HangulCompositionStep, previous: HangulCompositionStep?)? {
+        guard let current = steps.popLast() else {
+            return nil
+        }
+
+        visibleText = steps.last?.visibleText ?? ""
+        return (current, steps.last)
+    }
+}
+
 extension KeyboardViewController: KeyboardViewControllerDelegate {
     func updateDecomposableState(isDecomposable: Bool) {
             self.isDecomposable = isDecomposable
@@ -1090,6 +1144,7 @@ class KeyboardViewController: UIInputViewController {
     var functionCount = 0
     var functionButton: KeyCap! // 펑션 버튼
     var usesHangulConsonantVowelSpacer = CustomKeySettings.default.usesHangulConsonantVowelSpacer
+    private var hangulCompositionSession = HangulCompositionSession()
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -1178,7 +1233,7 @@ class KeyboardViewController: UIInputViewController {
             // 입력창이 비어 있는지 확인
             if documentContext.isEmpty && afterContext.isEmpty {
                 // HangulMaker의 afterDelete 메소드 호출
-                currentHangul.afterDelete()
+                resetComposingState()
             }
         checkAndCallAfterDelete()
         }
@@ -1191,9 +1246,8 @@ class KeyboardViewController: UIInputViewController {
 
         // 커서가 이동하거나 키보드가 해제된 경우 함수를 호출
         if lastDocumentContext != currentContext {
-            currentHangul.afterDelete()
+            resetComposingState()
             isFunctionMode = false
-            isDecomposable = false  // 커서 이동이나 다른 입력 발생 시 자소 분리 상태 해제
         }
 
         lastDocumentContext = currentContext
@@ -1351,8 +1405,54 @@ class KeyboardViewController: UIInputViewController {
 
     private func resetComposingState() {
         currentHangul.afterDelete()
+        hangulCompositionSession.reset()
         delegate?.updateDecomposableState(isDecomposable: false)
         isDecomposable = false
+    }
+
+    private func recordHangulCompositionStep(result: Int) {
+        hangulCompositionSession.recordStep(
+            result: result,
+            insertedText: currentHangul.textStorage,
+            snapshot: currentHangul.snapshot()
+        )
+        isDecomposable = true
+        delegate?.updateDecomposableState(isDecomposable: true)
+    }
+
+    private func applyHangulCompositionBackspace() -> Bool {
+        guard let currentStep = hangulCompositionSession.currentStep else {
+            return false
+        }
+
+        guard let documentContext = textDocumentProxy.documentContextBeforeInput,
+              documentContext.hasSuffix(currentStep.visibleText) else {
+            resetComposingState()
+            return false
+        }
+
+        let poppedStep = hangulCompositionSession.popLastStep()
+        let previousStep = poppedStep?.previous
+
+        for _ in currentStep.visibleText {
+            textDocumentProxy.deleteBackward()
+        }
+
+        if let previousText = previousStep?.visibleText, !previousText.isEmpty {
+            textDocumentProxy.insertText(previousText)
+        }
+
+        if let snapshot = previousStep?.snapshot {
+            currentHangul.restore(snapshot)
+            isDecomposable = true
+            delegate?.updateDecomposableState(isDecomposable: true)
+        } else {
+            currentHangul.afterDelete()
+            isDecomposable = false
+            delegate?.updateDecomposableState(isDecomposable: false)
+        }
+
+        return true
     }
 
     func setupKeyboardLayout() {
@@ -1745,14 +1845,19 @@ class KeyboardViewController: UIInputViewController {
 
         _ = lastCursorPosition ?? -1
         if hasCursorPositionChanged() && delegate?.requestDecomposableState() != true && isDecomposable != true {
-            currentHangul.afterDelete()
-            delegate?.updateDecomposableState(isDecomposable: false)
+            resetComposingState()
             print("Cursor position changed, updated decomposable state")
         }
+
+        let trackedCharacter = input.count == 1 ? input.first : nil
+        var trackedCommitResult: Int?
 
         for character in input {
             print("Committing character: \(character)") // Log each character
             let result = currentHangul.commit(character)
+            if trackedCharacter == character {
+                trackedCommitResult = result
+            }
             if result == 1 || result == 2 {
                 textDocumentProxy.deleteBackward()
                 print("Deleted one character due to commit result \(result)")
@@ -1770,6 +1875,20 @@ class KeyboardViewController: UIInputViewController {
             print("Inserted space character")
         }
 
+        if let character = trackedCharacter,
+           let trackedCommitResult,
+           currentHangul.isHangulJamo(character),
+           !input.contains(" "),
+           !currentHangul.textStorage.isEmpty {
+            recordHangulCompositionStep(result: trackedCommitResult)
+        } else {
+            hangulCompositionSession.reset()
+            if trackedCharacter?.isWhitespace != true {
+                isDecomposable = false
+                delegate?.updateDecomposableState(isDecomposable: false)
+            }
+        }
+
         saveCurrentCursorPosition()
     }
 
@@ -1783,9 +1902,7 @@ class KeyboardViewController: UIInputViewController {
             } else {
                 isFunctionMode = false
                 if functionCount > 0 {
-                    currentHangul.afterDelete()
-                    delegate?.updateDecomposableState(isDecomposable: false)
-                    isDecomposable = false
+                    resetComposingState()
                     for _ in 0..<functionCount {
                         textDocumentProxy.insertText(input)
                     }
@@ -1796,15 +1913,18 @@ class KeyboardViewController: UIInputViewController {
             }
         }
 
-        currentHangul.afterDelete()
-        delegate?.updateDecomposableState(isDecomposable: false)
-        isDecomposable = false
+        resetComposingState()
         textDocumentProxy.insertText(input)
         saveCurrentCursorPosition()
     }
 
 
     func deleteBackward() {
+        if applyHangulCompositionBackspace() {
+            saveCurrentCursorPosition()
+            return
+        }
+
         let prevState = currentHangul.state
         
         currentHangul.delete()
@@ -1851,12 +1971,12 @@ class KeyboardViewController: UIInputViewController {
                 textDocumentProxy.insertText(currentHangul.textStorage)
             }
         }
-
+        saveCurrentCursorPosition()
     }
     func deleteAllText() {
+        resetComposingState()
         if let documentContext = textDocumentProxy.documentContextBeforeInput {
             for _ in documentContext {
-                currentHangul.afterDelete()
                 textDocumentProxy.deleteBackward()
             }
         }
@@ -1888,19 +2008,19 @@ class KeyboardViewController: UIInputViewController {
     }
 
     private func deleteCharacters(count: Int) {
+        resetComposingState()
         for _ in 0..<count {
-            currentHangul.afterDelete()
             textDocumentProxy.deleteBackward()
         }
     }
 
     
         func deleteLine() {
+            resetComposingState()
             if let documentContext = textDocumentProxy.documentContextBeforeInput {
                 let lines = documentContext.split(separator: "\n")
                 if let lastLine = lines.last {
                     for _ in lastLine {
-                        currentHangul.afterDelete()
                         textDocumentProxy.deleteBackward()
                     }
                 }
@@ -1913,6 +2033,17 @@ class KeyboardViewController: UIInputViewController {
 import Foundation
 
 class HangulMaker {
+    struct Snapshot {
+        let cho: Character
+        let jun: Character
+        let jon: Character
+        let jonFlag: Character
+        let doubleJonFlag: Character
+        let junFlag: Character
+        let state: Int
+        let textStorage: String
+    }
+
     private var cho: Character = "\u{0000}"
     private var jun: Character = "\u{0000}"
     private var jon: Character = "\u{0000}"
@@ -1984,6 +2115,35 @@ class HangulMaker {
         jonFlag = "\u{0000}"
         doubleJonFlag = "\u{0000}"
         junFlag = "\u{0000}"
+    }
+
+    func snapshot() -> Snapshot {
+        Snapshot(
+            cho: cho,
+            jun: jun,
+            jon: jon,
+            jonFlag: jonFlag,
+            doubleJonFlag: doubleJonFlag,
+            junFlag: junFlag,
+            state: state,
+            textStorage: textStorage
+        )
+    }
+
+    func restore(_ snapshot: Snapshot) {
+        cho = snapshot.cho
+        jun = snapshot.jun
+        jon = snapshot.jon
+        jonFlag = snapshot.jonFlag
+        doubleJonFlag = snapshot.doubleJonFlag
+        junFlag = snapshot.junFlag
+        state = snapshot.state
+        textStorage = snapshot.textStorage
+    }
+
+    func isHangulJamo(_ character: Character) -> Bool {
+        let scalarValue = Int(character.unicodeScalars.first!.value)
+        return chos.contains(scalarValue) || juns.contains(scalarValue) || jons.contains(scalarValue)
     }
 
     func makeHan() -> Character {
