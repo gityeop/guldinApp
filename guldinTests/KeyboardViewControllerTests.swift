@@ -3,6 +3,30 @@ import UIKit
 
 @MainActor
 final class KeyboardViewControllerTests: XCTestCase {
+    func testTypingKeepsOptionKeyDefaultColorWhenFunctionModeIsOff() throws {
+        let controller = makeRecordingController()
+        let stackView = try keyboardStackView(in: controller)
+        let key = try key(withDefaultCharacter: "ㄱ", in: stackView)
+        let initialColor = try XCTUnwrap(controller.functionButton.backgroundColor)
+
+        key.sendActions(for: .touchUpInside)
+
+        assertEqualColor(controller.functionButton.backgroundColor, initialColor)
+    }
+
+    func testTypingNumberKeepsOptionKeyActiveColorWhenFunctionModeIsOn() throws {
+        let controller = makeRecordingController(isNumberPad: true)
+        let stackView = try keyboardStackView(in: controller)
+        let key = try key(withDefaultCharacter: "1", in: stackView)
+
+        controller.isFunctionMode = true
+        let initialColor = try XCTUnwrap(controller.functionButton.backgroundColor)
+
+        key.sendActions(for: .touchUpInside)
+
+        assertEqualColor(controller.functionButton.backgroundColor, initialColor)
+    }
+
     func testHorizontalGapRoutesToNearestHangulKey() throws {
         let controller = makeController()
         let stackView = try keyboardStackView(in: controller)
@@ -119,6 +143,26 @@ final class KeyboardViewControllerTests: XCTestCase {
         usesHangulSpacer: Bool? = nil
     ) -> KeyboardViewController {
         let controller = KeyboardViewController()
+        configure(controller, isAlphabetPad: isAlphabetPad, isNumberPad: isNumberPad, usesHangulSpacer: usesHangulSpacer)
+        return controller
+    }
+
+    private func makeRecordingController(
+        isAlphabetPad: Bool = false,
+        isNumberPad: Bool = false,
+        usesHangulSpacer: Bool? = nil
+    ) -> RecordingKeyboardViewController {
+        let controller = RecordingKeyboardViewController()
+        configure(controller, isAlphabetPad: isAlphabetPad, isNumberPad: isNumberPad, usesHangulSpacer: usesHangulSpacer)
+        return controller
+    }
+
+    private func configure(
+        _ controller: KeyboardViewController,
+        isAlphabetPad: Bool,
+        isNumberPad: Bool,
+        usesHangulSpacer: Bool?
+    ) {
         controller.loadViewIfNeeded()
         controller.view.frame = CGRect(x: 0, y: 0, width: 390, height: 260)
 
@@ -134,7 +178,24 @@ final class KeyboardViewControllerTests: XCTestCase {
         }
 
         controller.view.layoutIfNeeded()
-        return controller
+    }
+
+    private func assertEqualColor(
+        _ color: UIColor?,
+        _ expectedColor: UIColor?,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let traitCollection = UITraitCollection(userInterfaceStyle: .light)
+        let resolvedColor = color?.resolvedColor(with: traitCollection)
+        let resolvedExpectedColor = expectedColor?.resolvedColor(with: traitCollection)
+
+        XCTAssertEqual(
+            resolvedColor?.rgbaComponents,
+            resolvedExpectedColor?.rgbaComponents,
+            file: file,
+            line: line
+        )
     }
 
     private func keyboardStackView(in controller: KeyboardViewController) throws -> UIStackView {
@@ -176,6 +237,12 @@ final class KeyboardViewControllerTests: XCTestCase {
     }
 }
 
+private final class RecordingKeyboardViewController: KeyboardViewController {
+    override func processInput(_ input: String) {}
+
+    override func processLiteralInput(_ input: String) {}
+}
+
 private extension Array {
     subscript(safe index: Int) -> Element? {
         guard indices.contains(index) else {
@@ -183,5 +250,20 @@ private extension Array {
         }
 
         return self[index]
+    }
+}
+
+private extension UIColor {
+    var rgbaComponents: [CGFloat]? {
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+
+        guard getRed(&red, green: &green, blue: &blue, alpha: &alpha) else {
+            return nil
+        }
+
+        return [red, green, blue, alpha]
     }
 }

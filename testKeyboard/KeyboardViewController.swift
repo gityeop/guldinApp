@@ -456,9 +456,8 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
     @objc private func touchUp() {
         switch keyType {
         case .function:
-            guard let keyboardVC = findKeyboardViewController() else { return }
-            if keyboardVC.isFunctionMode == true {
-                self.backgroundColor = KeyboardAppearance.activeFunctionKey
+            if let keyboardVC = findKeyboardViewController() {
+                keyboardVC.updateFunctionButtonAppearance()
             } else {
                 self.backgroundColor = defaultBackgroundColor()
             }
@@ -579,13 +578,11 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
                 resetGestureState()
             }
             if keyType == .function{
-                    guard let keyboardVC = findKeyboardViewController() else { return }
-                    if keyboardVC.isFunctionMode == true {
-                        self.backgroundColor = .systemBlue
+                    if let keyboardVC = findKeyboardViewController() {
+                        keyboardVC.updateFunctionButtonAppearance()
                     } else {
-                        self.backgroundColor = .systemGray2
+                        self.backgroundColor = defaultBackgroundColor()
                     }
-                    
             }
             intermediateDirection = nil
             initialTouchPoint = nil
@@ -876,12 +873,9 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         case .function:
             runFunction()
         }
-        guard let keyboardVC = findKeyboardViewController() else { return }
-            if keyboardVC.isFunctionMode == true {
-                keyboardVC.functionButton.backgroundColor = .systemBlue
-            } else {
-                keyboardVC.functionButton.backgroundColor = .systemGray2
-            }
+        if let keyboardVC = findKeyboardViewController() {
+            keyboardVC.updateFunctionButtonAppearance()
+        }
         hideSlideCharacter()
     }
 
