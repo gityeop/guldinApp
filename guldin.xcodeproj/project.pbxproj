@@ -11,6 +11,8 @@
 			DB0195802BE5573400BA1548 /* testKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DB0195792BE5573400BA1548 /* testKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 			DBA1A0012E72B10000A1B2C3 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB01957B2BE5573400BA1548 /* KeyboardViewController.swift */; };
 			DBA1A0032E72B10000A1B2C3 /* KeyboardViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA1A0022E72B10000A1B2C3 /* KeyboardViewControllerTests.swift */; };
+			DBFBEBA32FFF000100A1B2C3 /* BackspaceKeyInteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBFBEBA22FFF000100A1B2C3 /* BackspaceKeyInteractionTests.swift */; };
+			DBFBEBB32FFF000200A1B2C3 /* KeyboardLifecycleNotificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBFBEBB22FFF000200A1B2C3 /* KeyboardLifecycleNotificationTests.swift */; };
 			DBE4E6A42FFA260000A1B2C3 /* HangulCompositionSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBE4E6A32FFA260000A1B2C3 /* HangulCompositionSessionTests.swift */; };
 			DB6B37362BE51CB700CB14A0 /* guldinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6B37352BE51CB700CB14A0 /* guldinApp.swift */; };
 			DB6B37382BE51CB700CB14A0 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6B37372BE51CB700CB14A0 /* ContentView.swift */; };
@@ -64,6 +66,8 @@
 			DB01957B2BE5573400BA1548 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
 			DB01957D2BE5573400BA1548 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 			DBA1A0022E72B10000A1B2C3 /* KeyboardViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewControllerTests.swift; sourceTree = "<group>"; };
+			DBFBEBA22FFF000100A1B2C3 /* BackspaceKeyInteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackspaceKeyInteractionTests.swift; sourceTree = "<group>"; };
+			DBFBEBB22FFF000200A1B2C3 /* KeyboardLifecycleNotificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardLifecycleNotificationTests.swift; sourceTree = "<group>"; };
 			DBE4E6A32FFA260000A1B2C3 /* HangulCompositionSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HangulCompositionSessionTests.swift; sourceTree = "<group>"; };
 			DB6B37322BE51CB700CB14A0 /* guldin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = guldin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 			DB6B37352BE51CB700CB14A0 /* guldinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = guldinApp.swift; sourceTree = "<group>"; };
@@ -164,6 +168,8 @@
 			DB6B37452BE51CB800CB14A0 /* guldinTests */ = {
 				isa = PBXGroup;
 				children = (
+					DBFBEBA22FFF000100A1B2C3 /* BackspaceKeyInteractionTests.swift */,
+					DBFBEBB22FFF000200A1B2C3 /* KeyboardLifecycleNotificationTests.swift */,
 					DBE4E6A32FFA260000A1B2C3 /* HangulCompositionSessionTests.swift */,
 					DBA1A0022E72B10000A1B2C3 /* KeyboardViewControllerTests.swift */,
 					DB6B37462BE51CB800CB14A0 /* guldinTests.swift */,
@@ -358,6 +364,8 @@
 				isa = PBXSourcesBuildPhase;
 				buildActionMask = 2147483647;
 				files = (
+					DBFBEBA32FFF000100A1B2C3 /* BackspaceKeyInteractionTests.swift in Sources */,
+					DBFBEBB32FFF000200A1B2C3 /* KeyboardLifecycleNotificationTests.swift in Sources */,
 					DBE4E6A42FFA260000A1B2C3 /* HangulCompositionSessionTests.swift in Sources */,
 					DBA1A0032E72B10000A1B2C3 /* KeyboardViewControllerTests.swift in Sources */,
 					DBA1A0012E72B10000A1B2C3 /* KeyboardViewController.swift in Sources */,

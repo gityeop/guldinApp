@@ -1,8 +1,7 @@
 import UIKit
-import CoreHaptics
 import SwiftUI
 
-private struct CustomKeySlotSettings: Codable {
+private struct CustomKeySlotSettings: Codable, Equatable {
     var tap: String
     var up: String
     var down: String
@@ -23,7 +22,7 @@ private struct CustomKeySlotSettings: Codable {
     )
 }
 
-private struct CustomKeySettings: Codable {
+private struct CustomKeySettings: Codable, Equatable {
     var upper: CustomKeySlotSettings
     var lower: CustomKeySlotSettings
     var usesHangulConsonantVowelSpacer: Bool
@@ -141,7 +140,8 @@ private enum SharedKeyboardSettings {
 }
 
 fileprivate enum KeyboardMetrics {
-    static let outerInset: CGFloat = 6
+    static let horizontalOuterInset: CGFloat = 6
+    static let verticalOuterInset: CGFloat = 2
     static let rowSpacing: CGFloat = 5
     static let keySpacing: CGFloat = 5
     static let hangulConsonantVowelSpacerWeight: CGFloat = 0.4
@@ -149,17 +149,90 @@ fileprivate enum KeyboardMetrics {
     static let keyShadowOffset = CGSize(width: 0, height: 1)
     static let keyShadowOpacity: Float = 0.12
     static let keyShadowRadius: CGFloat = 0.8
+    static let bottomRowNextKeyboardWeight: CGFloat = 0.75
+    static let bottomRowFunctionWeight: CGFloat = 0.75
+    static let alphabetKeyHeightMultiplier: CGFloat = 0.96
+    static let symbolKeyHeightMultiplier: CGFloat = 0.96
+
+    static func bottomRowWeights(needsInputModeSwitchKey: Bool) -> (padSwitch: CGFloat, space: CGFloat, returnKey: CGFloat) {
+        if needsInputModeSwitchKey {
+            return (0.95, 4.8, 2.2)
+        }
+
+        return (1.1, 5.7, 2.2)
+    }
 }
 
 fileprivate enum KeyboardAppearance {
-    static let background = UIColor.systemGray5
-    static let characterKey = UIColor.systemBackground
-    static let pressedCharacterKey = UIColor.systemGray5
-    static let systemKey = UIColor.systemGray3
-    static let pressedSystemKey = UIColor.systemGray2
-    static let activeFunctionKey = UIColor.systemBlue.withAlphaComponent(0.9)
+    private static func dynamicKeyboardColor(light: UIColor, dark: UIColor) -> UIColor {
+        UIColor { traitCollection in
+            traitCollection.userInterfaceStyle == .dark ? dark : light
+        }
+    }
+
+    static let background = dynamicKeyboardColor(
+        light: UIColor(red: 209 / 255, green: 213 / 255, blue: 219 / 255, alpha: 1),
+        dark: UIColor(red: 54 / 255, green: 57 / 255, blue: 63 / 255, alpha: 1)
+    )
+    static let characterKey = dynamicKeyboardColor(
+        light: UIColor.white,
+        dark: UIColor(red: 122 / 255, green: 124 / 255, blue: 130 / 255, alpha: 1)
+    )
+    static let pressedCharacterKey = dynamicKeyboardColor(
+        light: UIColor(red: 186 / 255, green: 191 / 255, blue: 200 / 255, alpha: 1),
+        dark: UIColor(red: 154 / 255, green: 157 / 255, blue: 164 / 255, alpha: 1)
+    )
+    static let systemKey = dynamicKeyboardColor(
+        light: UIColor(red: 173 / 255, green: 179 / 255, blue: 190 / 255, alpha: 1),
+        dark: UIColor(red: 91 / 255, green: 95 / 255, blue: 102 / 255, alpha: 1)
+    )
+    static let pressedSystemKey = dynamicKeyboardColor(
+        light: UIColor(red: 154 / 255, green: 160 / 255, blue: 171 / 255, alpha: 1),
+        dark: UIColor(red: 114 / 255, green: 118 / 255, blue: 125 / 255, alpha: 1)
+    )
+    static let activeFunctionKey = characterKey
     static let primaryText = UIColor.label
     static let secondaryText = UIColor.secondaryLabel.withAlphaComponent(0.6)
+}
+
+private extension Notification.Name {
+    static let extensionHostWillEnterForeground = NSNotification.Name.NSExtensionHostWillEnterForeground
+    static let extensionHostDidBecomeActive = NSNotification.Name.NSExtensionHostDidBecomeActive
+    static let extensionHostDidEnterBackground = NSNotification.Name.NSExtensionHostDidEnterBackground
+}
+
+private enum KeyboardLayoutMode: Equatable {
+    case hangul
+    case alphabet
+    case number
+}
+
+private struct KeyboardLayoutSignature: Equatable {
+    let mode: KeyboardLayoutMode
+    let settings: CustomKeySettings
+    let isAlphabetShifted: Bool
+}
+
+fileprivate final class KeyboardFeedbackManager {
+    private var generator: UIImpactFeedbackGenerator?
+
+    func prepare() {
+        if generator == nil {
+            generator = UIImpactFeedbackGenerator(style: .light)
+        }
+
+        generator?.prepare()
+    }
+
+    func impact() {
+        prepare()
+        generator?.impactOccurred()
+        generator?.prepare()
+    }
+
+    func reset() {
+        generator = nil
+    }
 }
 
 private final class SensitivePanGestureRecognizer: UIPanGestureRecognizer {
@@ -258,9 +331,12 @@ private final class KeyboardHitTestStackView: UIStackView {
 
             let controls = interactiveControls(in: row)
             let controlFrames = controls.map { (control: $0, frame: frame(of: $0)) }
+            let arrangedSubviewFrames = row.subviews
+                .filter { !$0.isHidden && $0.alpha > 0.01 }
+                .map { convert($0.bounds, from: $0) }
 
-            guard let minX = controlFrames.map(\.frame.minX).min(),
-                  let maxX = controlFrames.map(\.frame.maxX).max(),
+            guard let minX = arrangedSubviewFrames.map(\.minX).min(),
+                  let maxX = arrangedSubviewFrames.map(\.maxX).max(),
                   point.x >= minX - horizontalHitExpansion,
                   point.x <= maxX + horizontalHitExpansion else {
                 return nil
@@ -320,12 +396,13 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         case space
         case backspace
         case switchKeyPad
+        case shift
         case function
         case custom(() -> Void)
 
         static func == (lhs: KeyCap.KeyType, rhs: KeyCap.KeyType) -> Bool {
             switch (lhs, rhs) {
-            case (.character, .character), (.space, .space), (.backspace, .backspace), (.switchKeyPad, .switchKeyPad):
+            case (.character, .character), (.space, .space), (.backspace, .backspace), (.switchKeyPad, .switchKeyPad), (.shift, .shift), (.function, .function):
                 return true
             case (.custom(_), .custom(_)):
                 // 클로저 비교는 가능하지 않으므로, 동일성을 확인할 수 있는 다른 방법이 필요
@@ -349,6 +426,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
     var insertsLiteralText: Bool
     var keyType: KeyType
     private var deleteTimer: Timer?
+    private var backspaceHoldTimer: Timer?
     var currentHangul: HangulMaker?
     private var slideUpLabel: UILabel!
     private var slideDownLabel: UILabel!
@@ -391,6 +469,18 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         self.setupButton()
     }
 
+    deinit {
+        invalidateTimers()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+
+        if window == nil {
+            cancelOngoingInteraction()
+        }
+    }
+
     private var initialTouchPoint: CGPoint?
     private var intermediateDirection: UISwipeGestureRecognizer.Direction?
     private var panGesture: UIPanGestureRecognizer!
@@ -401,9 +491,11 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
     private var temporaryLabel: UILabel?
     private let thresholdDistance: CGFloat = 3.0  // 슬라이드 감도
     private let cursorThreshold: CGFloat = 6
+    private let backspaceHoldDelay: TimeInterval = 0.5
     private let repeatDeleteWordInterval: TimeInterval = 0.20
     private var pendingDualSwipe: (UISwipeGestureRecognizer.Direction, UISwipeGestureRecognizer.Direction)? // 플래그 변경
     private var repeatTimer: Timer?
+    private var shouldSuppressNextBackspaceTap = false
     private var lastDirection: String?
     private var lastMoveAmount: Int?
     private var accumulatedTranslation: CGFloat = 0  // 누적 이동 거리
@@ -412,7 +504,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         switch keyType {
         case .character, .space:
             return KeyboardAppearance.characterKey
-        case .backspace, .switchKeyPad, .function, .custom(_):
+        case .backspace, .switchKeyPad, .shift, .function, .custom(_):
             return KeyboardAppearance.systemKey
         }
     }
@@ -421,7 +513,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         switch keyType {
         case .character, .space:
             return KeyboardAppearance.pressedCharacterKey
-        case .backspace, .switchKeyPad, .function, .custom(_):
+        case .backspace, .switchKeyPad, .shift, .function, .custom(_):
             return KeyboardAppearance.pressedSystemKey
         }
     }
@@ -436,6 +528,8 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
             self.setTitle("⌫", for: .normal)
         case .switchKeyPad:
             self.setTitle("⌘", for: .normal)
+        case .shift:
+            self.setTitle(nil, for: .normal)
         case .function:
             self.setTitle("⌥", for: .normal)
         }
@@ -447,17 +541,28 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         self.addTarget(self, action: #selector(touchUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
 
         setupDragGesture()
-        setupLongPressGesture()
     }
     @objc private func touchDown() {
+        prepareHapticFeedback()
+        if keyType == .backspace {
+            shouldSuppressNextBackspaceTap = false
+            startBackspaceHoldTimer()
+        }
         self.backgroundColor = pressedBackgroundColor()
     }
 
     @objc private func touchUp() {
+        invalidateTimers()
         switch keyType {
         case .function:
             if let keyboardVC = findKeyboardViewController() {
                 keyboardVC.updateFunctionButtonAppearance()
+            } else {
+                self.backgroundColor = defaultBackgroundColor()
+            }
+        case .shift:
+            if let keyboardVC = findKeyboardViewController() {
+                keyboardVC.updateShiftButtonAppearance(self)
             } else {
                 self.backgroundColor = defaultBackgroundColor()
             }
@@ -502,11 +607,6 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         panGesture = SensitivePanGestureRecognizer(target: self, action: #selector(handleDrag(_:)))
         self.addGestureRecognizer(panGesture)
     }
-    private func setupLongPressGesture() {
-            let longPressGesture = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
-            longPressGesture.minimumPressDuration = 0.5 // 길게 눌렀을 때를 인식하는 시간 (0.5초)
-            self.addGestureRecognizer(longPressGesture)
-        }
 
     @objc private func handleDrag(_ gesture: UIPanGestureRecognizer) {
         let touchPoint = gesture.location(in: self)
@@ -562,6 +662,10 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
                     showSlideCharacterLabel(character: getCharacterForDirection(direction: newDirection))
                 }
             }
+
+            if keyType == .backspace, intermediateDirection != nil {
+                stopBackspaceHoldTimer()
+            }
             
         case .ended, .cancelled:
             if let dualSwipeDirections = pendingDualSwipe {
@@ -569,29 +673,8 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
             } else if let direction = intermediateDirection {
                 handleSingleSwipe(direction: direction)
             }
-            
-            if keyType == .backspace {
-                stopRepeatTimer()
-            }
-            
-            if keyType == .space {
-                resetGestureState()
-            }
-            if keyType == .function{
-                    if let keyboardVC = findKeyboardViewController() {
-                        keyboardVC.updateFunctionButtonAppearance()
-                    } else {
-                        self.backgroundColor = defaultBackgroundColor()
-                    }
-            }
-            intermediateDirection = nil
-            initialTouchPoint = nil
-            isDualDrag = false
-            pendingDualSwipe = nil
-            hideSlideCharacter()
-            
-            
-            
+
+            cancelOngoingInteraction()
         default:
             break
         }
@@ -623,35 +706,35 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         intermediateDirection = nil
     }
 
-    @objc private func handleLongPress(_ gesture: UILongPressGestureRecognizer) {
-        switch gesture.state {
-        case .began:
-            switch keyType {
-            case .backspace:
-                startDeleteTimer()
-            case .character:
-                break
-            case .space:
-                break
-            case .custom(_):
-                break
-            case .switchKeyPad:
-                break
-            case .function:
-                break
-            }
+    private func startBackspaceHoldTimer() {
+        guard keyType == .backspace,
+              backspaceHoldTimer == nil,
+              deleteTimer == nil else {
+            return
+        }
 
-        case .ended, .cancelled:
-            // 손을 뗄 때 타이머 중지
-            stopDeleteTimer()
-        default:
-            break
+        backspaceHoldTimer = Timer.scheduledTimer(withTimeInterval: backspaceHoldDelay, repeats: false) { [weak self] _ in
+            self?.beginBackspaceRepeat()
         }
     }
+
+    private func beginBackspaceRepeat() {
+        stopBackspaceHoldTimer()
+        deleteCharacter()
+        startDeleteTimer()
+    }
+
+    private func stopBackspaceHoldTimer() {
+        backspaceHoldTimer?.invalidate()
+        backspaceHoldTimer = nil
+    }
+
     private func startRepeatTimer() {
         guard repeatTimer == nil else { return }
 
-        repeatTimer = Timer.scheduledTimer(timeInterval: repeatDeleteWordInterval, target: self, selector: #selector(deleteWordRepeatedly), userInfo: nil, repeats: true)
+        repeatTimer = Timer.scheduledTimer(withTimeInterval: repeatDeleteWordInterval, repeats: true) { [weak self] _ in
+            self?.deleteWordRepeatedly()
+        }
     }
 
     private func stopRepeatTimer() {
@@ -659,29 +742,35 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         repeatTimer = nil
     }
 
-    @objc private func deleteWordRepeatedly() {
+    private func deleteWordRepeatedly() {
+        shouldSuppressNextBackspaceTap = true
         UIDevice.current.playInputClick()
-        vibrateDevice()
+        playHapticFeedback()
         deleteWord()
     }
 
-        private func startDeleteTimer() {
-            deleteTimer = Timer.scheduledTimer(timeInterval: 0.07, target: self, selector: #selector(deleteCharacter), userInfo: nil, repeats: true)
-        }
+    private func startDeleteTimer() {
+        guard deleteTimer == nil else { return }
 
-        private func stopDeleteTimer() {
-            deleteTimer?.invalidate()
-            deleteTimer = nil
+        deleteTimer = Timer.scheduledTimer(withTimeInterval: 0.07, repeats: true) { [weak self] _ in
+            self?.deleteCharacter()
         }
+    }
 
-        @objc private func deleteCharacter() {
-            UIDevice.current.playInputClick()
-            vibrateDevice()
-            deleteText()
-        }
+    private func stopDeleteTimer() {
+        deleteTimer?.invalidate()
+        deleteTimer = nil
+    }
+
+    private func deleteCharacter() {
+        shouldSuppressNextBackspaceTap = true
+        UIDevice.current.playInputClick()
+        playHapticFeedback()
+        deleteText()
+    }
     private func handleSingleSwipe(direction: UISwipeGestureRecognizer.Direction) {
         UIDevice.current.playInputClick()
-        vibrateDevice()
+        playHapticFeedback()
         var characterToInsert: String? = nil
 
         switch direction {
@@ -697,8 +786,9 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         case .down:
             switch keyType {
                 case .backspace:
-                                
-                   deleteWord()
+                   if !shouldSuppressNextBackspaceTap {
+                       deleteWord()
+                   }
 
                 default:
                     characterToInsert = slideDownCharacter
@@ -713,7 +803,9 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
                 break
             case .switchKeyPad:
                 break
-            case .custom(let _):
+            case .shift:
+                break
+            case .custom(_):
                 break
             case .function:
                 break
@@ -728,7 +820,9 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
                 break
             case .switchKeyPad:
                 switchAlphabetPadAction()
-            case .custom(let _):
+            case .shift:
+                break
+            case .custom(_):
                 break
             case .function:
                 break
@@ -748,7 +842,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
 
     private func handleDualSwipe(firstDirection: UISwipeGestureRecognizer.Direction, secondDirection: UISwipeGestureRecognizer.Direction) {
         UIDevice.current.playInputClick()
-        vibrateDevice()
+        playHapticFeedback()
         var characterToInsert: String? = nil
 
         switch (firstDirection, secondDirection) {
@@ -855,13 +949,18 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
 
     @objc func keyPressed() {
         UIDevice.current.playInputClick()
-        vibrateDevice()
+        playHapticFeedback()
 
         switch keyType {
         case .character:
             insertConfiguredText(defaultCharacter)
             delegate?.updateDecomposableState(isDecomposable: !insertsLiteralText)
+            findKeyboardViewController()?.consumeAlphabetShiftIfNeeded(afterTyping: defaultCharacter)
         case .backspace:
+            if shouldSuppressNextBackspaceTap {
+                shouldSuppressNextBackspaceTap = false
+                break
+            }
             deleteText()
         case .space:
             insertSpace()
@@ -870,6 +969,8 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
             action()
         case .switchKeyPad:
             switchHangulPadAction()
+        case .shift:
+            runShift()
         case .function:
             runFunction()
         }
@@ -890,6 +991,11 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
            guard let keyboardVC = findKeyboardViewController() else { return }
            keyboardVC.handleFunctionKey()
        }
+
+    private func runShift() {
+        guard let keyboardVC = findKeyboardViewController() else { return }
+        keyboardVC.toggleAlphabetShift()
+    }
 
     private func switchNumPadAction() {
         if let keyboardVC = findKeyboardViewController() {
@@ -913,7 +1019,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
         guard let keyboardVC = findKeyboardViewController() else { return }
         keyboardVC.textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
         UIDevice.current.playInputClick()
-        vibrateDevice()
+        playHapticFeedback()
         
     }
     
@@ -1004,10 +1110,41 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
                 nextResponder = responder.next
             }
         }
-    private func vibrateDevice() {
-        let generator = UIImpactFeedbackGenerator(style: .light)
-            generator.impactOccurred()
+
+    fileprivate func cancelOngoingInteraction() {
+        invalidateTimers()
+        resetGestureState()
+        hasInsertedText = false
+        isDualDrag = false
+        pendingDualSwipe = nil
+        lastCharacter = nil
+        backgroundColor = defaultBackgroundColor()
+        hideSlideCharacter()
+
+        if keyType == .function {
+            if let keyboardVC = findKeyboardViewController() {
+                keyboardVC.updateFunctionButtonAppearance()
+            }
+        } else if keyType == .shift {
+            if let keyboardVC = findKeyboardViewController() {
+                keyboardVC.updateShiftButtonAppearance(self)
+            }
         }
+    }
+
+    private func invalidateTimers() {
+        stopBackspaceHoldTimer()
+        stopDeleteTimer()
+        stopRepeatTimer()
+    }
+
+    private func prepareHapticFeedback() {
+        findKeyboardViewController()?.feedbackManager.prepare()
+    }
+
+    private func playHapticFeedback() {
+        findKeyboardViewController()?.feedbackManager.impact()
+    }
 }
 
 import UIKit
@@ -1127,7 +1264,12 @@ class KeyboardViewController: UIInputViewController {
     var characterButtons: [KeyCap] = []
     var keyCaps: [KeyCap] = []
     var currentHangul = HangulMaker()
-    private let hapticGenerator = UIImpactFeedbackGenerator(style: .light)
+    fileprivate let feedbackManager = KeyboardFeedbackManager()
+    private var keyboardHeightConstraint: NSLayoutConstraint?
+    private var keyboardContentView: UIView?
+    private var keyboardStackView: KeyboardHitTestStackView?
+    private var renderedLayoutSignature: KeyboardLayoutSignature?
+    private var hostLifecycleObservers: [NSObjectProtocol] = []
     private var deleteTimer: Timer?
     var lastDocumentContext: String?
     var isDecomposable: Bool = false  // 입력 시 자소 분리 가능 상태
@@ -1135,29 +1277,55 @@ class KeyboardViewController: UIInputViewController {
     var lastCursorPosition: Int?
     var isNumberPad: Bool = false
     var isAlphabetPad: Bool = false
+    private(set) var isAlphabetShifted = false
     var functionCount = 0
     var functionButton: KeyCap! // 펑션 버튼
     var usesHangulConsonantVowelSpacer = CustomKeySettings.default.usesHangulConsonantVowelSpacer
     private var hangulCompositionSession = HangulCompositionSession()
+
+    deinit {
+        unregisterForHostLifecycleNotifications()
+    }
+
+    private var currentLayoutMode: KeyboardLayoutMode {
+        if isNumberPad {
+            return .number
+        }
+
+        if isAlphabetPad {
+            return .alphabet
+        }
+
+        return .hangul
+    }
     
     override func viewDidLoad() {
         super.viewDidLoad()
         functionButton = KeyCap(defaultCharacter: "⌥", keyType: .function)
-                setupButtonAppearance(button: functionButton)
-                view.addSubview(functionButton)
-                isNumberPad = false
-                isAlphabetPad = false
-                configureKeyCaps()
-                setupKeyboardLayout()
-                hapticGenerator.prepare()
-                currentHangul.delegate = self
-                isFunctionMode = false// 초기값 설정 후 appearance 업데이트 호출
-                        }
+        setupButtonAppearance(button: functionButton)
+        isNumberPad = false
+        isAlphabetPad = false
+        currentHangul.delegate = self
+        registerForHostLifecycleNotifications()
+        resetTransientInputState(rebaseFromProxy: true)
+        reloadKeyboardLayoutIfNeeded(force: true)
+        feedbackManager.prepare()
+        isFunctionMode = false
+    }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        configureKeyCaps()
-        setupKeyboardLayout()
+        cancelActiveKeyInteractions()
+        resetTransientInputState(rebaseFromProxy: true)
+        reloadKeyboardLayoutIfNeeded()
+        feedbackManager.prepare()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        cancelActiveKeyInteractions()
+        resetTransientInputState(rebaseFromProxy: false)
+        feedbackManager.reset()
     }
 
     var isFunctionMode: Bool = false {
@@ -1174,6 +1342,23 @@ class KeyboardViewController: UIInputViewController {
            }
        }
 
+       func updateShiftButtonAppearance(_ button: KeyCap) {
+           let symbolConfiguration = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+           let symbolName = isAlphabetShifted ? "shift.fill" : "shift"
+           let image = UIImage(systemName: symbolName, withConfiguration: symbolConfiguration)
+
+           button.setTitle(nil, for: .normal)
+           button.setTitle(nil, for: .highlighted)
+           button.setImage(image, for: .normal)
+           button.setImage(image, for: .highlighted)
+           button.tintColor = KeyboardAppearance.primaryText
+           button.imageView?.contentMode = .scaleAspectFit
+           button.accessibilityLabel = "shift"
+           button.backgroundColor = isAlphabetShifted
+               ? KeyboardAppearance.activeFunctionKey
+               : KeyboardAppearance.systemKey
+       }
+
         @objc func functionButtonPressed() {
             isFunctionMode.toggle()
         }
@@ -1181,24 +1366,197 @@ class KeyboardViewController: UIInputViewController {
     @objc func switchToNumberPad() {
         isNumberPad = true
         isAlphabetPad = false
-        setupKeyboardLayout()
+        isAlphabetShifted = false
+        reloadKeyboardLayoutIfNeeded()
     }
     
     @objc func switchToAlphabetPad() {
         isNumberPad = false
         isAlphabetPad = true
-        setupKeyboardLayout()
+        isAlphabetShifted = false
+        reloadKeyboardLayoutIfNeeded()
     }
     @objc func switchToHangulPad() {
         isNumberPad = false
         isAlphabetPad = false
-        setupKeyboardLayout()
+        isAlphabetShifted = false
+        reloadKeyboardLayoutIfNeeded()
     }
     @objc func handleFunctionKey() {
             isFunctionMode = true
             functionCount = 0
             // 사용자에게 숫자를 입력하라는 지시를 줄 수 있는 방법을 추가할 수 있습니다.
         }
+
+    private func registerForHostLifecycleNotifications() {
+        guard hostLifecycleObservers.isEmpty else {
+            return
+        }
+
+        let center = NotificationCenter.default
+        hostLifecycleObservers = [
+            center.addObserver(
+                forName: .extensionHostWillEnterForeground,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                self?.cancelActiveKeyInteractions()
+                self?.resetTransientInputState(rebaseFromProxy: true)
+                self?.reloadKeyboardLayoutIfNeeded()
+                self?.feedbackManager.prepare()
+            },
+            center.addObserver(
+                forName: .extensionHostDidBecomeActive,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                self?.cancelActiveKeyInteractions()
+                self?.resetTransientInputState(rebaseFromProxy: true)
+                self?.reloadKeyboardLayoutIfNeeded()
+                self?.feedbackManager.prepare()
+            },
+            center.addObserver(
+                forName: .extensionHostDidEnterBackground,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                self?.cancelActiveKeyInteractions()
+                self?.resetTransientInputState(rebaseFromProxy: false)
+                self?.feedbackManager.reset()
+            }
+        ]
+    }
+
+    private func unregisterForHostLifecycleNotifications() {
+        let center = NotificationCenter.default
+        hostLifecycleObservers.forEach(center.removeObserver)
+        hostLifecycleObservers.removeAll()
+    }
+
+    private func resetTransientInputState(rebaseFromProxy: Bool) {
+        resetComposingState()
+        isFunctionMode = false
+        functionCount = 0
+        isAlphabetShifted = false
+
+        if rebaseFromProxy {
+            lastDocumentContext = textDocumentProxy.documentContextBeforeInput
+            lastCursorPosition = textDocumentProxy.documentContextBeforeInput?.count
+        } else {
+            lastDocumentContext = nil
+            lastCursorPosition = nil
+        }
+    }
+
+    private func ensureKeyboardPresentation() {
+        let keyboardHeight: CGFloat = 240
+
+        preferredContentSize = CGSize(width: 0, height: keyboardHeight)
+        inputView?.allowsSelfSizing = true
+
+        view.backgroundColor = .clear
+        view.isOpaque = false
+        view.clipsToBounds = true
+        inputView?.backgroundColor = .clear
+        inputView?.isOpaque = false
+        inputView?.clipsToBounds = true
+
+        if keyboardHeightConstraint == nil {
+            keyboardHeightConstraint = view.heightAnchor.constraint(equalToConstant: keyboardHeight)
+        }
+
+        keyboardHeightConstraint?.constant = keyboardHeight
+
+        if keyboardHeightConstraint?.isActive != true {
+            keyboardHeightConstraint?.isActive = true
+        }
+
+        ensureKeyboardContentView()
+    }
+
+    private func ensureKeyboardContentView() {
+        let contentView: UIView
+
+        if let existingContentView = keyboardContentView {
+            contentView = existingContentView
+        } else {
+            let newContentView = UIView()
+            newContentView.translatesAutoresizingMaskIntoConstraints = false
+            newContentView.accessibilityIdentifier = "keyboard-content-view"
+            newContentView.backgroundColor = .clear
+            newContentView.clipsToBounds = true
+            view.addSubview(newContentView)
+
+            NSLayoutConstraint.activate([
+                newContentView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                newContentView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                newContentView.topAnchor.constraint(equalTo: view.topAnchor),
+                newContentView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            ])
+
+            keyboardContentView = newContentView
+            contentView = newContentView
+        }
+
+        contentView.backgroundColor = .clear
+    }
+
+    private func reloadKeyboardLayoutIfNeeded(force: Bool = false) {
+        ensureKeyboardPresentation()
+
+        let settings = SharedKeyboardSettings.loadCustomKeySettings()
+        let signature = KeyboardLayoutSignature(
+            mode: currentLayoutMode,
+            settings: settings,
+            isAlphabetShifted: isAlphabetShifted
+        )
+
+        guard force || signature != renderedLayoutSignature || keyboardStackView == nil else {
+            return
+        }
+
+        configureKeyCaps(using: settings)
+        setupKeyboardLayout()
+        renderedLayoutSignature = signature
+    }
+
+    func toggleAlphabetShift() {
+        guard isAlphabetPad else {
+            return
+        }
+
+        isAlphabetShifted.toggle()
+        reloadKeyboardLayoutIfNeeded()
+    }
+
+    func consumeAlphabetShiftIfNeeded(afterTyping input: String) {
+        guard isAlphabetPad,
+              isAlphabetShifted,
+              input.rangeOfCharacter(from: .letters) != nil else {
+            return
+        }
+
+        isAlphabetShifted = false
+        reloadKeyboardLayoutIfNeeded()
+    }
+
+    private func cancelActiveKeyInteractions() {
+        activeKeyCaps(in: view).forEach { $0.cancelOngoingInteraction() }
+    }
+
+    private func activeKeyCaps(in view: UIView) -> [KeyCap] {
+        var result: [KeyCap] = []
+
+        if let keyCap = view as? KeyCap {
+            result.append(keyCap)
+        }
+
+        for subview in view.subviews {
+            result.append(contentsOf: activeKeyCaps(in: subview))
+        }
+
+        return result
+    }
 
     private func saveCurrentCursorPosition() {
         let currentPosition = textDocumentProxy.documentContextBeforeInput?.count ?? 0
@@ -1217,38 +1575,38 @@ class KeyboardViewController: UIInputViewController {
         // 예: 입력 버퍼 초기화, 상태 업데이트 등
     }
     override func textDidChange(_ textInput: UITextInput?) {
-            super.textDidChange(textInput)
-        guard let proxy = textDocumentProxy as UITextDocumentProxy? else {
-            return
-        }            // 텍스트 입력 창에서의 현재 텍스트 상태 확인
-            let documentContext = proxy.documentContextBeforeInput ?? ""
-            let afterContext = proxy.documentContextAfterInput ?? ""
-
-            // 입력창이 비어 있는지 확인
-            if documentContext.isEmpty && afterContext.isEmpty {
-                // HangulMaker의 afterDelete 메소드 호출
-                resetComposingState()
-            }
+        super.textDidChange(textInput)
         checkAndCallAfterDelete()
-        }
+    }
 
     private func checkAndCallAfterDelete() {
         guard let proxy = textDocumentProxy as UITextDocumentProxy? else {
             return
         }
-        let currentContext = proxy.documentContextBeforeInput ?? ""
 
-        // 커서가 이동하거나 키보드가 해제된 경우 함수를 호출
-        if lastDocumentContext != currentContext {
-            resetComposingState()
-            isFunctionMode = false
+        let currentContext = proxy.documentContextBeforeInput ?? ""
+        let afterContext = proxy.documentContextAfterInput ?? ""
+
+        if currentContext.isEmpty && afterContext.isEmpty {
+            resetTransientInputState(rebaseFromProxy: true)
+            return
+        }
+
+        if let currentStep = hangulCompositionSession.currentStep,
+           !currentContext.hasSuffix(currentStep.visibleText) {
+            resetTransientInputState(rebaseFromProxy: true)
+            return
         }
 
         lastDocumentContext = currentContext
+        lastCursorPosition = currentContext.count
     }
 
     func configureKeyCaps() {
-        let customKeySettings = SharedKeyboardSettings.loadCustomKeySettings()
+        configureKeyCaps(using: SharedKeyboardSettings.loadCustomKeySettings())
+    }
+
+    private func configureKeyCaps(using customKeySettings: CustomKeySettings) {
         usesHangulConsonantVowelSpacer = customKeySettings.usesHangulConsonantVowelSpacer
         keyCaps = [
                    KeyCap(
@@ -1345,9 +1703,9 @@ class KeyboardViewController: UIInputViewController {
         rowStack.spacing = KeyboardMetrics.keySpacing
         rowStack.layoutMargins = UIEdgeInsets(
             top: 0,
-            left: KeyboardMetrics.outerInset,
+            left: KeyboardMetrics.horizontalOuterInset,
             bottom: 0,
-            right: KeyboardMetrics.outerInset
+            right: KeyboardMetrics.horizontalOuterInset
         )
         rowStack.isLayoutMarginsRelativeArrangement = true
     }
@@ -1376,6 +1734,71 @@ class KeyboardViewController: UIInputViewController {
         spacer.backgroundColor = .clear
         spacer.accessibilityIdentifier = identifier
         return spacer
+    }
+
+    private func makeAlphabetKey(
+        lowercaseCharacter: String,
+        uppercaseCharacter: String,
+        slideDownCharacter: String?
+    ) -> KeyCap {
+        let defaultCharacter = isAlphabetShifted ? uppercaseCharacter : lowercaseCharacter
+        let slideUpCharacter = isAlphabetShifted ? nil : uppercaseCharacter
+
+        return KeyCap(
+            defaultCharacter: defaultCharacter,
+            slideUpCharacter: slideUpCharacter,
+            slideDownCharacter: slideDownCharacter
+        )
+    }
+
+    private func makePadSwitchButton() -> KeyCap {
+        let button = KeyCap(defaultCharacter: "#", keyType: .switchKeyPad)
+        button.setTitle("⌘", for: .normal)
+        setupButtonAppearance(button: button)
+        button.backgroundColor = KeyboardAppearance.systemKey
+        return button
+    }
+
+    private func makeSpaceButton() -> KeyCap {
+        let button = KeyCap(defaultCharacter: " ", keyType: .space)
+        button.setTitle("space", for: .normal)
+        button.backgroundColor = KeyboardAppearance.characterKey
+        button.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
+        button.setTitleColor(KeyboardAppearance.primaryText, for: .normal)
+        button.setTitleColor(KeyboardAppearance.primaryText, for: .highlighted)
+        button.titleLabel?.font = .systemFont(ofSize: 16)
+        button.layer.shadowColor = UIColor.black.cgColor
+        button.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
+        button.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
+        button.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
+        return button
+    }
+
+    private func makeReturnButton() -> KeyCap {
+        let button = KeyCap(
+            defaultCharacter: "\n",
+            keyType: .custom { [weak self] in
+                self?.handleReturn()
+            }
+        )
+        button.setTitle("return", for: .normal)
+        button.backgroundColor = KeyboardAppearance.systemKey
+        button.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
+        button.titleLabel?.font = .systemFont(ofSize: 15)
+        button.setTitleColor(KeyboardAppearance.primaryText, for: .normal)
+        button.setTitleColor(KeyboardAppearance.primaryText, for: .highlighted)
+        button.layer.shadowColor = UIColor.black.cgColor
+        button.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
+        button.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
+        button.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
+        return button
+    }
+
+    private func makeShiftButton() -> KeyCap {
+        let button = KeyCap(defaultCharacter: "", keyType: .shift)
+        setupButtonAppearance(button: button)
+        updateShiftButtonAppearance(button)
+        return button
     }
 
     private func matchAlphabetLastRowHeight(
@@ -1450,9 +1873,15 @@ class KeyboardViewController: UIInputViewController {
     }
 
     func setupKeyboardLayout() {
-        // 기존 모든 뷰를 제거합니다
-        view.subviews.forEach { $0.removeFromSuperview() }
+        cancelActiveKeyInteractions()
+        ensureKeyboardPresentation()
+        guard let keyboardContentView else {
+            return
+        }
+        keyboardStackView?.removeFromSuperview()
         let stackView = KeyboardHitTestStackView()
+        keyboardStackView = stackView
+        stackView.accessibilityIdentifier = "keyboard-stack-view"
         stackView.axis = .vertical
         stackView.distribution = .fillEqually
         stackView.alignment = .fill
@@ -1460,17 +1889,13 @@ class KeyboardViewController: UIInputViewController {
         stackView.horizontalHitExpansion = KeyboardMetrics.keySpacing / 2
         stackView.verticalHitExpansion = KeyboardMetrics.rowSpacing / 2
         stackView.translatesAutoresizingMaskIntoConstraints = false
-        view.backgroundColor = KeyboardAppearance.background
-        view.addSubview(stackView)
-
-        let keyboardHeight: CGFloat = 240
-        view.heightAnchor.constraint(equalToConstant: keyboardHeight).isActive = true
+        keyboardContentView.addSubview(stackView)
 
         NSLayoutConstraint.activate([
-            stackView.leftAnchor.constraint(equalTo: view.leftAnchor, constant: KeyboardMetrics.outerInset),
-            stackView.rightAnchor.constraint(equalTo: view.rightAnchor, constant: -KeyboardMetrics.outerInset),
-            stackView.topAnchor.constraint(equalTo: view.topAnchor, constant: KeyboardMetrics.outerInset),
-            stackView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -KeyboardMetrics.outerInset)
+            stackView.leftAnchor.constraint(equalTo: keyboardContentView.leftAnchor, constant: KeyboardMetrics.horizontalOuterInset),
+            stackView.rightAnchor.constraint(equalTo: keyboardContentView.rightAnchor, constant: -KeyboardMetrics.horizontalOuterInset),
+            stackView.topAnchor.constraint(equalTo: keyboardContentView.topAnchor, constant: KeyboardMetrics.verticalOuterInset),
+            stackView.bottomAnchor.constraint(equalTo: keyboardContentView.bottomAnchor, constant: -KeyboardMetrics.verticalOuterInset)
         ])
 
         if isNumberPad {
@@ -1483,15 +1908,15 @@ class KeyboardViewController: UIInputViewController {
     }
 
     func setupAlphabetPadLayout(stackView: UIStackView) {
-        let firstRowKeys: [(String, String?, String?)] = [
+        let firstRowKeys: [(String, String, String?)] = [
             ("q", "Q", "1"), ("w", "W", "2"), ("e", "E", "3"), ("r", "R", "4"), ("t", "T", "5"),
             ("y", "Y", "6"), ("u", "U", "7"), ("i", "I", "8"), ("o", "O", "9"), ("p", "P", "0")
         ]
-        let secondRowKeys: [(String, String?, String?)] = [
+        let secondRowKeys: [(String, String, String?)] = [
             ("a", "A", nil), ("s", "S", nil), ("d", "D", nil), ("f", "F", nil), ("g", "G", nil),
             ("h", "H", nil), ("j", "J", nil), ("k", "K", nil), ("l", "L", nil)
         ]
-        let thirdRowKeys: [(String, String?, String?)] = [
+        let thirdRowKeys: [(String, String, String?)] = [
             ("z", "Z", nil), ("x", "X", nil), ("c", "C", nil), ("v", "V", nil),
             ("b", "B", nil), ("n", "N", nil), ("m", "M", nil)
         ]
@@ -1504,12 +1929,8 @@ class KeyboardViewController: UIInputViewController {
             stackView.addArrangedSubview(rowStack)
             rowStacks.append(rowStack)
 
-            if row == 0 {
-                rowStack.topAnchor.constraint(equalTo: stackView.topAnchor, constant: 5).isActive = true // 위쪽 마진 추가
-            }
-
             if row == numberOfRows - 1 {
-                addLastRowButtons(to: rowStack, stackView: stackView)
+                addAlphabetLastRowButtons(to: rowStack)
                 continue
             }
 
@@ -1518,17 +1939,17 @@ class KeyboardViewController: UIInputViewController {
 
             switch row {
             case 0:
-                for (defaultChar, slideUpChar, slideDownChar) in firstRowKeys {
-                    let button = KeyCap(
-                        defaultCharacter: defaultChar,
-                        slideUpCharacter: slideUpChar,
+                for (lowercaseChar, uppercaseChar, slideDownChar) in firstRowKeys {
+                    let button = makeAlphabetKey(
+                        lowercaseCharacter: lowercaseChar,
+                        uppercaseCharacter: uppercaseChar,
                         slideDownCharacter: slideDownChar
                     )
                     setupButtonAppearance(button: button)
                     rowStack.addArrangedSubview(button)
                     rowViews.append(button)
                     rowWeights.append(1)
-                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.9).isActive = true
+                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: KeyboardMetrics.alphabetKeyHeightMultiplier).isActive = true
                 }
             case 1:
                 let leadingSpacer = makeRowSpacer(identifier: "alphabet-row2-leading")
@@ -1536,17 +1957,17 @@ class KeyboardViewController: UIInputViewController {
                 rowViews.append(leadingSpacer)
                 rowWeights.append(0.42)
 
-                for (defaultChar, slideUpChar, slideDownChar) in secondRowKeys {
-                    let button = KeyCap(
-                        defaultCharacter: defaultChar,
-                        slideUpCharacter: slideUpChar,
+                for (lowercaseChar, uppercaseChar, slideDownChar) in secondRowKeys {
+                    let button = makeAlphabetKey(
+                        lowercaseCharacter: lowercaseChar,
+                        uppercaseCharacter: uppercaseChar,
                         slideDownCharacter: slideDownChar
                     )
                     setupButtonAppearance(button: button)
                     rowStack.addArrangedSubview(button)
                     rowViews.append(button)
                     rowWeights.append(1)
-                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.9).isActive = true
+                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: KeyboardMetrics.alphabetKeyHeightMultiplier).isActive = true
                 }
 
                 let trailingSpacer = makeRowSpacer(identifier: "alphabet-row2-trailing")
@@ -1554,22 +1975,23 @@ class KeyboardViewController: UIInputViewController {
                 rowViews.append(trailingSpacer)
                 rowWeights.append(0.42)
             case 2:
-                let leadingSpacer = makeRowSpacer(identifier: "alphabet-row3-leading")
-                rowStack.addArrangedSubview(leadingSpacer)
-                rowViews.append(leadingSpacer)
-                rowWeights.append(1.26)
+                let shiftButton = makeShiftButton()
+                rowStack.addArrangedSubview(shiftButton)
+                rowViews.append(shiftButton)
+                rowWeights.append(1.42)
+                shiftButton.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: KeyboardMetrics.alphabetKeyHeightMultiplier).isActive = true
 
-                for (defaultChar, slideUpChar, slideDownChar) in thirdRowKeys {
-                    let button = KeyCap(
-                        defaultCharacter: defaultChar,
-                        slideUpCharacter: slideUpChar,
+                for (lowercaseChar, uppercaseChar, slideDownChar) in thirdRowKeys {
+                    let button = makeAlphabetKey(
+                        lowercaseCharacter: lowercaseChar,
+                        uppercaseCharacter: uppercaseChar,
                         slideDownCharacter: slideDownChar
                     )
                     setupButtonAppearance(button: button)
                     rowStack.addArrangedSubview(button)
                     rowViews.append(button)
                     rowWeights.append(1)
-                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.9).isActive = true
+                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: KeyboardMetrics.alphabetKeyHeightMultiplier).isActive = true
                 }
 
                 let backspaceButton = KeyCap(defaultCharacter: "⌫", keyType: .backspace)
@@ -1577,7 +1999,7 @@ class KeyboardViewController: UIInputViewController {
                 rowStack.addArrangedSubview(backspaceButton)
                 rowViews.append(backspaceButton)
                 rowWeights.append(1.42)
-                backspaceButton.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.9).isActive = true
+                backspaceButton.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: KeyboardMetrics.alphabetKeyHeightMultiplier).isActive = true
             default:
                 break
             }
@@ -1586,6 +2008,43 @@ class KeyboardViewController: UIInputViewController {
         }
 
         matchAlphabetLastRowHeight(rowStacks, in: stackView)
+    }
+
+    private func addAlphabetLastRowButtons(to rowStack: UIStackView) {
+        rowStack.distribution = .fill
+        var rowViews: [UIView] = []
+        var rowWeights: [CGFloat] = []
+        let bottomRowWeights = KeyboardMetrics.bottomRowWeights(needsInputModeSwitchKey: needsInputModeSwitchKey)
+
+        let numberPadButton = makePadSwitchButton()
+        rowStack.addArrangedSubview(numberPadButton)
+        rowViews.append(numberPadButton)
+        rowWeights.append(bottomRowWeights.padSwitch)
+
+        if needsInputModeSwitchKey {
+            let nextKeyboardButton = makeNextKeyboardButton()
+            rowStack.addArrangedSubview(nextKeyboardButton)
+            rowViews.append(nextKeyboardButton)
+            rowWeights.append(KeyboardMetrics.bottomRowNextKeyboardWeight)
+        }
+
+        let spaceButton = makeSpaceButton()
+        rowStack.addArrangedSubview(spaceButton)
+        rowViews.append(spaceButton)
+        rowWeights.append(bottomRowWeights.space)
+
+        setupButtonAppearance(button: functionButton)
+        rowStack.addArrangedSubview(functionButton)
+        updateFunctionButtonAppearance()
+        rowViews.append(functionButton)
+        rowWeights.append(KeyboardMetrics.bottomRowFunctionWeight)
+
+        let returnButton = makeReturnButton()
+        rowStack.addArrangedSubview(returnButton)
+        rowViews.append(returnButton)
+        rowWeights.append(bottomRowWeights.returnKey)
+
+        applyWidthWeights(rowViews, weights: rowWeights)
     }
 
     func setupNumberPadLayout(stackView: UIStackView) {
@@ -1618,7 +2077,7 @@ class KeyboardViewController: UIInputViewController {
                 rowStack.addArrangedSubview(button)
                 rowViews.append(button)
 
-                button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.92).isActive = true
+                button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: KeyboardMetrics.symbolKeyHeightMultiplier).isActive = true
             }
             applyWidthWeights(rowViews, weights: [1, 1, 1, 0.8])
         }
@@ -1660,7 +2119,7 @@ class KeyboardViewController: UIInputViewController {
                     rowStack.addArrangedSubview(button)
                     rowViews.append(button)
 
-                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: 0.92).isActive = true
+                    button.heightAnchor.constraint(equalTo: rowStack.heightAnchor, multiplier: KeyboardMetrics.symbolKeyHeightMultiplier).isActive = true
                 }
                 applyWidthWeights(rowViews, weights: rowWeights)
             }
@@ -1672,66 +2131,41 @@ class KeyboardViewController: UIInputViewController {
         rowStack.distribution = .fill
         var rowViews: [UIView] = []
         var rowWeights: [CGFloat] = []
+        let bottomRowWeights = KeyboardMetrics.bottomRowWeights(needsInputModeSwitchKey: needsInputModeSwitchKey)
         
         for col in 0..<5 {
             if col == 0 {
-                let numberPadButton = KeyCap(defaultCharacter: "#", keyType: .switchKeyPad)
-                numberPadButton.setTitle("⌘", for: .normal)
-                                          
-                setupButtonAppearance(button: numberPadButton)
+                let numberPadButton = makePadSwitchButton()
                 rowStack.addArrangedSubview(numberPadButton)
-                numberPadButton.backgroundColor = KeyboardAppearance.systemKey
                 rowViews.append(numberPadButton)
-                rowWeights.append(needsInputModeSwitchKey ? 0.95 : 1.1)
+                rowWeights.append(bottomRowWeights.padSwitch)
                 continue
             } else if col == 1 {
                 if needsInputModeSwitchKey {
                     let nextKeyboardButton = makeNextKeyboardButton()
                     rowStack.addArrangedSubview(nextKeyboardButton)
                     rowViews.append(nextKeyboardButton)
-                    rowWeights.append(0.75)
+                    rowWeights.append(KeyboardMetrics.bottomRowNextKeyboardWeight)
                 }
                 continue
             } else if col == 2 {
-                let spaceButton = KeyCap(defaultCharacter: " ", keyType: .space)
-                spaceButton.setTitle("space", for: .normal)
+                let spaceButton = makeSpaceButton()
                 rowStack.addArrangedSubview(spaceButton)
-                spaceButton.backgroundColor = KeyboardAppearance.characterKey
-                spaceButton.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
-                spaceButton.setTitleColor(KeyboardAppearance.primaryText, for: .normal)
-                spaceButton.setTitleColor(KeyboardAppearance.primaryText, for: .highlighted)
-                spaceButton.titleLabel?.font = .systemFont(ofSize: 16)
-                spaceButton.layer.shadowColor = UIColor.black.cgColor
-                spaceButton.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
-                spaceButton.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
-                spaceButton.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
                 rowViews.append(spaceButton)
-                rowWeights.append(needsInputModeSwitchKey ? 4.8 : 5.7)
+                rowWeights.append(bottomRowWeights.space)
                 continue
             } else if col == 3 {
-                    functionButton.removeTarget(self, action: #selector(handleFunctionKey), for: .touchUpInside)
-                    functionButton.addTarget(self, action: #selector(handleFunctionKey), for: .touchUpInside)
-                    setupButtonAppearance(button: functionButton)
-                    rowStack.addArrangedSubview(functionButton)
-                    updateFunctionButtonAppearance()
-                    rowViews.append(functionButton)
-                    rowWeights.append(0.75)
-                    continue
+                setupButtonAppearance(button: functionButton)
+                rowStack.addArrangedSubview(functionButton)
+                updateFunctionButtonAppearance()
+                rowViews.append(functionButton)
+                rowWeights.append(KeyboardMetrics.bottomRowFunctionWeight)
+                continue
             }else if col == 4 {
-                let returnButton = KeyCap(defaultCharacter: "\n", keyType: .custom(handleReturn))
-                returnButton.setTitle("return", for: .normal)
-                returnButton.backgroundColor = KeyboardAppearance.systemKey
-                returnButton.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
-                returnButton.titleLabel?.font = .systemFont(ofSize: 15)
-                returnButton.setTitleColor(KeyboardAppearance.primaryText, for: .normal)
-                returnButton.setTitleColor(KeyboardAppearance.primaryText, for: .highlighted)
-                returnButton.layer.shadowColor = UIColor.black.cgColor
-                returnButton.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
-                returnButton.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
-                returnButton.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
+                let returnButton = makeReturnButton()
                 rowStack.addArrangedSubview(returnButton)
                 rowViews.append(returnButton)
-                rowWeights.append(2.2)
+                rowWeights.append(bottomRowWeights.returnKey)
                 continue
             }
             
@@ -1764,7 +2198,7 @@ class KeyboardViewController: UIInputViewController {
 
     func setupButtonAppearance(button: KeyCap) {
         switch button.keyType {
-        case .backspace, .switchKeyPad, .function, .custom(_):
+        case .backspace, .switchKeyPad, .shift, .function, .custom(_):
             button.backgroundColor = KeyboardAppearance.systemKey
         case .character, .space:
             button.backgroundColor = KeyboardAppearance.characterKey
@@ -1817,56 +2251,50 @@ class KeyboardViewController: UIInputViewController {
     }
 
     func processInput(_ input: String) {
-        print("Processing input: \(input)") // Log input
-
         if isFunctionMode {
             if let number = Int(input) {
                 functionCount = functionCount * 10 + number
-                print("Function count updated: \(functionCount)")
-                return
-            } else {
-                isFunctionMode = false
-                if functionCount > 0 {
-                    for _ in 0..<functionCount {
-                        textDocumentProxy.insertText(input)
-                    }
-                    functionCount = 0
-                    print("Inserted \(input) \(functionCount) times")
-                }
                 return
             }
+
+            isFunctionMode = false
+            if functionCount > 0 {
+                for _ in 0..<functionCount {
+                    textDocumentProxy.insertText(input)
+                }
+                functionCount = 0
+                saveCurrentCursorPosition()
+                return
+            }
+
+            functionCount = 0
         }
 
         _ = lastCursorPosition ?? -1
         if hasCursorPositionChanged() && delegate?.requestDecomposableState() != true && isDecomposable != true {
             resetComposingState()
-            print("Cursor position changed, updated decomposable state")
         }
 
         let trackedCharacter = input.count == 1 ? input.first : nil
         var trackedCommitResult: Int?
 
         for character in input {
-            print("Committing character: \(character)") // Log each character
             let result = currentHangul.commit(character)
             if trackedCharacter == character {
                 trackedCommitResult = result
             }
             if result == 1 || result == 2 {
                 textDocumentProxy.deleteBackward()
-                print("Deleted one character due to commit result \(result)")
             }
         }
 
         if currentHangul.textStorage != "" && !input.isEmpty && !input.contains(" ") {
             let result = currentHangul.textStorage
             textDocumentProxy.insertText(result)
-            print("Inserted text from textStorage: \(result)")
         }
 
         if input.contains(" ") {
             textDocumentProxy.insertText(" ")
-            print("Inserted space character")
         }
 
         if let character = trackedCharacter,
@@ -1893,18 +2321,20 @@ class KeyboardViewController: UIInputViewController {
             if let number = Int(input) {
                 functionCount = functionCount * 10 + number
                 return
-            } else {
-                isFunctionMode = false
-                if functionCount > 0 {
-                    resetComposingState()
-                    for _ in 0..<functionCount {
-                        textDocumentProxy.insertText(input)
-                    }
-                    functionCount = 0
-                    saveCurrentCursorPosition()
+            }
+
+            isFunctionMode = false
+            if functionCount > 0 {
+                resetComposingState()
+                for _ in 0..<functionCount {
+                    textDocumentProxy.insertText(input)
                 }
+                functionCount = 0
+                saveCurrentCursorPosition()
                 return
             }
+
+            functionCount = 0
         }
 
         resetComposingState()
@@ -2157,14 +2587,12 @@ class HangulMaker {
 
     open func commit(_ c: Character) -> Int {
         let cInt = Int(c.unicodeScalars.first!.value)
-        print("Committing character: \(c) with unicode: \(cInt) in state: \(state)")
         
         if !chos.contains(cInt) && !juns.contains(cInt) && !jons.contains(cInt) {
             setStateZero()
             textStorage = String(c)
             clear()
             state = 0
-            print("Non-Hangul character committed: \(c). State reset to 0. TextStorage: \(textStorage)")
             return 0
         }
         
@@ -2174,12 +2602,10 @@ class HangulMaker {
                 setStateZero()
                 textStorage = String(c)
                 clear()
-                print("State 0, vowel: \(c). TextStorage: \(textStorage)")
             } else { // ㅂ
                 state = 1
                 cho = c
                 textStorage = String(cho)
-                print("State 0, consonant: \(c). Moving to state 1. TextStorage: \(textStorage)")
             }
         case 1: // ㅂ
             if chos.contains(cInt) { // ㅂㅂ
@@ -2187,12 +2613,10 @@ class HangulMaker {
                 textStorage = String(c)
                 clear()
                 cho = c
-                print("State 1, double consonant: \(c). Resetting state. TextStorage: \(textStorage)")
             } else { // 바
                 state = 2
                 jun = c
                 textStorage = String(makeHan())
-                print("State 1, forming syllable with vowel: \(c). Moving to state 2. TextStorage: \(textStorage)")
                 return 1 // 앞의 텍스트 지우기
             }
         case 2: //바
@@ -2200,25 +2624,21 @@ class HangulMaker {
                 jon = c
                 textStorage = String(makeHan())
                 state = 3
-                print("State 2, final consonant: \(c). Moving to state 3. TextStorage: \(textStorage)")
                 return 1
             } else { //바ㅏ
                 setStateZero()
                 textStorage = String(c)
                 clear()
                 state = 0
-                print("State 2, vowel after syllable: \(c). Resetting state. TextStorage: \(textStorage)")
                 if chos.contains(cInt) {
                     state = 1
                     cho = c
-                    print("State 2, new consonant after reset: \(c). Moving to state 1. TextStorage: \(textStorage)")
                 }
             }
         case 3: //받
             if jons.contains(cInt) {
                 if doubleJonEnable(c) { // 밟
                     textStorage = String(makeHan())
-                    print("State 3, double final consonant: \(c). TextStorage: \(textStorage)")
                     return 1
                 } else { //발ㄹ
                     setStateZero()
@@ -2227,7 +2647,6 @@ class HangulMaker {
                     state = 1
                     cho = c
                     textStorage = String(cho)
-                    print("State 3, invalid double consonant: \(c). Resetting state. TextStorage: \(textStorage)")
                 }
             } else if chos.contains(cInt) {
                 setStateZero()
@@ -2236,19 +2655,16 @@ class HangulMaker {
                 state = 1
                 cho = c
                 textStorage = String(cho)
-                print("State 3, new consonant: \(c). Resetting state. TextStorage: \(textStorage)")
             } else {
                 var temp: Character = "\u{0000}"
                 if doubleJonFlag == "\u{0000}" {
                     temp = jon
                     jon = "\u{0000}"
                     setStateZero()
-                    print("State 3, single final consonant: \(temp). Resetting state. TextStorage: \(textStorage)")
                 } else {
                     temp = doubleJonFlag
                     jon = jonFlag
                     setStateZero()
-                    print("State 3, double final consonant flag: \(temp). Resetting state. TextStorage: \(textStorage)")
                 }
                 state = 2
                 clear()
@@ -2256,13 +2672,11 @@ class HangulMaker {
                 jun = c
                 textStorage = removeFirstHangulSyllable(textStorage)
                 textStorage.append(String(makeHan()))
-                print("State 3, appended Hangul syllable: \(makeHan()). TextStorage: \(textStorage)")
                 return 2
             }
         default:
             break
         }
-        print("Commit finished with state: \(state). TextStorage: \(textStorage)")
         return 0
     }
 
