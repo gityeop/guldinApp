@@ -32,6 +32,34 @@ final class KeyboardLifecycleNotificationTests: XCTestCase {
         XCTAssertEqual(controller.literalInputs, [])
     }
 
+    func testHostWillResignActiveResetsTransientStateAndTypingResumesAfterDidBecomeActive() throws {
+        let controller = makeController()
+        controller.isFunctionMode = true
+        controller.functionCount = 7
+        controller.lastDocumentContext = "xyz"
+        controller.lastCursorPosition = 3
+        controller.isDecomposable = true
+        controller.currentHangul.textStorage = "ㄴ"
+
+        NotificationCenter.default.post(name: NSNotification.Name.NSExtensionHostWillResignActive, object: nil)
+
+        XCTAssertFalse(controller.isFunctionMode)
+        XCTAssertEqual(controller.functionCount, 0)
+        XCTAssertNil(controller.lastDocumentContext)
+        XCTAssertNil(controller.lastCursorPosition)
+        XCTAssertFalse(controller.isDecomposable)
+        XCTAssertEqual(controller.currentHangul.textStorage, "")
+
+        NotificationCenter.default.post(name: .NSExtensionHostDidBecomeActive, object: nil)
+        controller.view.layoutIfNeeded()
+
+        let key = try key(withDefaultCharacter: "ㄱ", in: controller)
+        key.sendActions(for: .touchUpInside)
+
+        XCTAssertEqual(controller.processedInputs, ["ㄱ"])
+        XCTAssertEqual(controller.literalInputs, [])
+    }
+
     func testHostDidBecomeActiveRestoresKeyboardPresentationWithoutDuplicatingLayout() throws {
         let controller = makeController()
         let initialStackView = try keyboardStackView(in: controller)
@@ -56,8 +84,9 @@ final class KeyboardLifecycleNotificationTests: XCTestCase {
         XCTAssertFalse(controller.view.isOpaque)
         XCTAssertTrue(updatedContentView.superview === controller.view)
         XCTAssertTrue(updatedStackView.superview === updatedContentView)
-        XCTAssertEqual(updatedContentView.frame.minY, controller.view.bounds.minY, accuracy: 0.5)
         XCTAssertEqual(updatedContentView.frame.maxY, controller.view.bounds.maxY, accuracy: 0.5)
+        XCTAssertEqual(updatedContentView.frame.height, 240, accuracy: 0.5)
+        XCTAssertEqual(updatedContentView.frame.minY, controller.view.bounds.maxY - 240, accuracy: 0.5)
         XCTAssertEqual(keyboardHeightConstraintCount(in: controller), 1)
     }
 

@@ -141,7 +141,8 @@ private enum SharedKeyboardSettings {
 
 fileprivate enum KeyboardMetrics {
     static let horizontalOuterInset: CGFloat = 6
-    static let verticalOuterInset: CGFloat = 2
+    static let topOuterInset: CGFloat = 8
+    static let bottomOuterInset: CGFloat = 2
     static let rowSpacing: CGFloat = 5
     static let keySpacing: CGFloat = 5
     static let hangulConsonantVowelSpacerWeight: CGFloat = 0.4
@@ -153,6 +154,13 @@ fileprivate enum KeyboardMetrics {
     static let bottomRowFunctionWeight: CGFloat = 0.75
     static let alphabetKeyHeightMultiplier: CGFloat = 0.96
     static let symbolKeyHeightMultiplier: CGFloat = 0.96
+    static let primaryKeyFontSize: CGFloat = 18
+    static let spaceKeyFontSize: CGFloat = 19
+    static let returnKeyFontSize: CGFloat = 20
+    static let symbolKeyFontSize: CGFloat = 20
+    static let slideLabelFontSize: CGFloat = 13
+    static let symbolImagePointSize: CGFloat = 20
+    static let returnSymbol = "↵"
 
     static func bottomRowWeights(needsInputModeSwitchKey: Bool) -> (padSwitch: CGFloat, space: CGFloat, returnKey: CGFloat) {
         if needsInputModeSwitchKey {
@@ -175,20 +183,20 @@ fileprivate enum KeyboardAppearance {
         dark: UIColor(red: 54 / 255, green: 57 / 255, blue: 63 / 255, alpha: 1)
     )
     static let characterKey = dynamicKeyboardColor(
-        light: UIColor.white,
-        dark: UIColor(red: 122 / 255, green: 124 / 255, blue: 130 / 255, alpha: 1)
+        light: UIColor(red: 250 / 255, green: 251 / 255, blue: 253 / 255, alpha: 0.97),
+        dark: UIColor(red: 126 / 255, green: 129 / 255, blue: 136 / 255, alpha: 0.97)
     )
     static let pressedCharacterKey = dynamicKeyboardColor(
-        light: UIColor(red: 186 / 255, green: 191 / 255, blue: 200 / 255, alpha: 1),
-        dark: UIColor(red: 154 / 255, green: 157 / 255, blue: 164 / 255, alpha: 1)
+        light: UIColor(red: 181 / 255, green: 187 / 255, blue: 197 / 255, alpha: 0.96),
+        dark: UIColor(red: 157 / 255, green: 161 / 255, blue: 168 / 255, alpha: 0.96)
     )
     static let systemKey = dynamicKeyboardColor(
-        light: UIColor(red: 173 / 255, green: 179 / 255, blue: 190 / 255, alpha: 1),
-        dark: UIColor(red: 91 / 255, green: 95 / 255, blue: 102 / 255, alpha: 1)
+        light: UIColor(red: 170 / 255, green: 176 / 255, blue: 187 / 255, alpha: 0.96),
+        dark: UIColor(red: 95 / 255, green: 99 / 255, blue: 106 / 255, alpha: 0.96)
     )
     static let pressedSystemKey = dynamicKeyboardColor(
-        light: UIColor(red: 154 / 255, green: 160 / 255, blue: 171 / 255, alpha: 1),
-        dark: UIColor(red: 114 / 255, green: 118 / 255, blue: 125 / 255, alpha: 1)
+        light: UIColor(red: 147 / 255, green: 153 / 255, blue: 164 / 255, alpha: 0.95),
+        dark: UIColor(red: 118 / 255, green: 122 / 255, blue: 129 / 255, alpha: 0.95)
     )
     static let activeFunctionKey = characterKey
     static let primaryText = UIColor.label
@@ -197,6 +205,7 @@ fileprivate enum KeyboardAppearance {
 
 private extension Notification.Name {
     static let extensionHostWillEnterForeground = NSNotification.Name.NSExtensionHostWillEnterForeground
+    static let extensionHostWillResignActive = NSNotification.Name.NSExtensionHostWillResignActive
     static let extensionHostDidBecomeActive = NSNotification.Name.NSExtensionHostDidBecomeActive
     static let extensionHostDidEnterBackground = NSNotification.Name.NSExtensionHostDidEnterBackground
 }
@@ -587,7 +596,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
            let label = UILabel()
            label.text = text
            label.textAlignment = .center
-           label.font = UIFont.systemFont(ofSize: 12, weight: .medium)
+           label.font = UIFont.systemFont(ofSize: KeyboardMetrics.slideLabelFontSize, weight: .medium)
            label.textColor = KeyboardAppearance.secondaryText
            label.adjustsFontSizeToFitWidth = true
            label.minimumScaleFactor = 0.5
@@ -597,7 +606,7 @@ class KeyCap: UIButton, UIInputViewAudioFeedback, UITextInputTraits {
 
     override func layoutSubviews() {
             super.layoutSubviews()
-            slideUpLabel.frame = CGRect(x: bounds.midX - 14, y: -2, width: 28, height: 18)
+            slideUpLabel.frame = CGRect(x: bounds.midX - 14, y: 0, width: 28, height: 18)
             slideDownLabel.frame = CGRect(x: bounds.midX - 14, y: bounds.height - 16, width: 28, height: 18)
             slideLeftLabel.frame = CGRect(x: 4, y: bounds.midY - 9, width: 28, height: 18)
             slideRightLabel.frame = CGRect(x: bounds.width - 32, y: bounds.midY - 9, width: 28, height: 18)
@@ -1261,15 +1270,19 @@ extension KeyboardViewController: KeyboardViewControllerDelegate {
 
 }
 class KeyboardViewController: UIInputViewController {
+    private let keyboardHeight: CGFloat = 240
     var characterButtons: [KeyCap] = []
     var keyCaps: [KeyCap] = []
     var currentHangul = HangulMaker()
     fileprivate let feedbackManager = KeyboardFeedbackManager()
     private var keyboardHeightConstraint: NSLayoutConstraint?
     private var keyboardContentView: UIView?
+    private var keyboardContentHeightConstraint: NSLayoutConstraint?
     private var keyboardStackView: KeyboardHitTestStackView?
     private var renderedLayoutSignature: KeyboardLayoutSignature?
     private var hostLifecycleObservers: [NSObjectProtocol] = []
+    private var proxyRebaseWorkItem: DispatchWorkItem?
+    private var isDocumentStateRebasePending = false
     private var deleteTimer: Timer?
     var lastDocumentContext: String?
     var isDecomposable: Bool = false  // 입력 시 자소 분리 가능 상태
@@ -1284,6 +1297,7 @@ class KeyboardViewController: UIInputViewController {
     private var hangulCompositionSession = HangulCompositionSession()
 
     deinit {
+        proxyRebaseWorkItem?.cancel()
         unregisterForHostLifecycleNotifications()
     }
 
@@ -1315,17 +1329,17 @@ class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        cancelActiveKeyInteractions()
-        resetTransientInputState(rebaseFromProxy: true)
-        reloadKeyboardLayoutIfNeeded()
-        feedbackManager.prepare()
+        handleHostActivation()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        updateKeyboardContentLayout()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        cancelActiveKeyInteractions()
-        resetTransientInputState(rebaseFromProxy: false)
-        feedbackManager.reset()
+        handleHostDeactivation()
     }
 
     var isFunctionMode: Bool = false {
@@ -1343,7 +1357,10 @@ class KeyboardViewController: UIInputViewController {
        }
 
        func updateShiftButtonAppearance(_ button: KeyCap) {
-           let symbolConfiguration = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+           let symbolConfiguration = UIImage.SymbolConfiguration(
+               pointSize: KeyboardMetrics.symbolImagePointSize,
+               weight: .semibold
+           )
            let symbolName = isAlphabetShifted ? "shift.fill" : "shift"
            let image = UIImage(systemName: symbolName, withConfiguration: symbolConfiguration)
 
@@ -1400,29 +1417,28 @@ class KeyboardViewController: UIInputViewController {
                 object: nil,
                 queue: .main
             ) { [weak self] _ in
-                self?.cancelActiveKeyInteractions()
-                self?.resetTransientInputState(rebaseFromProxy: true)
-                self?.reloadKeyboardLayoutIfNeeded()
-                self?.feedbackManager.prepare()
+                self?.handleHostActivation()
+            },
+            center.addObserver(
+                forName: .extensionHostWillResignActive,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                self?.handleHostDeactivation()
             },
             center.addObserver(
                 forName: .extensionHostDidBecomeActive,
                 object: nil,
                 queue: .main
             ) { [weak self] _ in
-                self?.cancelActiveKeyInteractions()
-                self?.resetTransientInputState(rebaseFromProxy: true)
-                self?.reloadKeyboardLayoutIfNeeded()
-                self?.feedbackManager.prepare()
+                self?.handleHostActivation()
             },
             center.addObserver(
                 forName: .extensionHostDidEnterBackground,
                 object: nil,
                 queue: .main
             ) { [weak self] _ in
-                self?.cancelActiveKeyInteractions()
-                self?.resetTransientInputState(rebaseFromProxy: false)
-                self?.feedbackManager.reset()
+                self?.handleHostDeactivation()
             }
         ]
     }
@@ -1440,19 +1456,66 @@ class KeyboardViewController: UIInputViewController {
         isAlphabetShifted = false
 
         if rebaseFromProxy {
-            lastDocumentContext = textDocumentProxy.documentContextBeforeInput
-            lastCursorPosition = textDocumentProxy.documentContextBeforeInput?.count
+            rebaseDocumentStateFromProxy()
         } else {
             lastDocumentContext = nil
             lastCursorPosition = nil
         }
     }
 
-    private func ensureKeyboardPresentation() {
-        let keyboardHeight: CGFloat = 240
+    private func rebaseDocumentStateFromProxy() {
+        lastDocumentContext = textDocumentProxy.documentContextBeforeInput
+        lastCursorPosition = textDocumentProxy.documentContextBeforeInput?.count
+    }
 
+    private func handleHostActivation() {
+        cancelActiveKeyInteractions()
+        resetTransientInputState(rebaseFromProxy: false)
+        markDocumentStateNeedsRebase()
+        reloadKeyboardLayoutIfNeeded()
+        feedbackManager.prepare()
+        scheduleDocumentStateRebaseIfNeeded()
+    }
+
+    private func handleHostDeactivation() {
+        cancelActiveKeyInteractions()
+        resetTransientInputState(rebaseFromProxy: false)
+        markDocumentStateNeedsRebase()
+        feedbackManager.reset()
+    }
+
+    private func markDocumentStateNeedsRebase() {
+        proxyRebaseWorkItem?.cancel()
+        proxyRebaseWorkItem = nil
+        isDocumentStateRebasePending = true
+    }
+
+    private func scheduleDocumentStateRebaseIfNeeded() {
+        guard isDocumentStateRebasePending else {
+            return
+        }
+
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.applyPendingDocumentStateRebaseIfNeeded()
+        }
+        proxyRebaseWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: workItem)
+    }
+
+    private func applyPendingDocumentStateRebaseIfNeeded() {
+        guard isDocumentStateRebasePending else {
+            return
+        }
+
+        proxyRebaseWorkItem?.cancel()
+        proxyRebaseWorkItem = nil
+        isDocumentStateRebasePending = false
+        rebaseDocumentStateFromProxy()
+    }
+
+    private func ensureKeyboardPresentation() {
         preferredContentSize = CGSize(width: 0, height: keyboardHeight)
-        inputView?.allowsSelfSizing = true
+        inputView?.allowsSelfSizing = false
 
         view.backgroundColor = .clear
         view.isOpaque = false
@@ -1472,6 +1535,7 @@ class KeyboardViewController: UIInputViewController {
         }
 
         ensureKeyboardContentView()
+        updateKeyboardContentLayout()
     }
 
     private func ensureKeyboardContentView() {
@@ -1487,11 +1551,15 @@ class KeyboardViewController: UIInputViewController {
             newContentView.clipsToBounds = true
             view.addSubview(newContentView)
 
+            let heightConstraint = newContentView.heightAnchor.constraint(equalToConstant: keyboardHeight)
+            keyboardContentHeightConstraint = heightConstraint
+
             NSLayoutConstraint.activate([
                 newContentView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 newContentView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-                newContentView.topAnchor.constraint(equalTo: view.topAnchor),
                 newContentView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                newContentView.topAnchor.constraint(greaterThanOrEqualTo: view.topAnchor),
+                heightConstraint,
             ])
 
             keyboardContentView = newContentView
@@ -1499,6 +1567,14 @@ class KeyboardViewController: UIInputViewController {
         }
 
         contentView.backgroundColor = .clear
+    }
+
+    private func updateKeyboardContentLayout() {
+        guard let keyboardContentHeightConstraint else {
+            return
+        }
+
+        keyboardContentHeightConstraint.constant = keyboardHeight
     }
 
     private func reloadKeyboardLayoutIfNeeded(force: Bool = false) {
@@ -1766,7 +1842,7 @@ class KeyboardViewController: UIInputViewController {
         button.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
         button.setTitleColor(KeyboardAppearance.primaryText, for: .normal)
         button.setTitleColor(KeyboardAppearance.primaryText, for: .highlighted)
-        button.titleLabel?.font = .systemFont(ofSize: 16)
+        button.titleLabel?.font = .systemFont(ofSize: KeyboardMetrics.spaceKeyFontSize)
         button.layer.shadowColor = UIColor.black.cgColor
         button.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
         button.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
@@ -1781,12 +1857,13 @@ class KeyboardViewController: UIInputViewController {
                 self?.handleReturn()
             }
         )
-        button.setTitle("return", for: .normal)
+        button.setTitle(KeyboardMetrics.returnSymbol, for: .normal)
         button.backgroundColor = KeyboardAppearance.systemKey
         button.layer.cornerRadius = KeyboardMetrics.keyCornerRadius
-        button.titleLabel?.font = .systemFont(ofSize: 15)
+        button.titleLabel?.font = .systemFont(ofSize: KeyboardMetrics.returnKeyFontSize)
         button.setTitleColor(KeyboardAppearance.primaryText, for: .normal)
         button.setTitleColor(KeyboardAppearance.primaryText, for: .highlighted)
+        button.accessibilityLabel = "return"
         button.layer.shadowColor = UIColor.black.cgColor
         button.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
         button.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
@@ -1894,8 +1971,8 @@ class KeyboardViewController: UIInputViewController {
         NSLayoutConstraint.activate([
             stackView.leftAnchor.constraint(equalTo: keyboardContentView.leftAnchor, constant: KeyboardMetrics.horizontalOuterInset),
             stackView.rightAnchor.constraint(equalTo: keyboardContentView.rightAnchor, constant: -KeyboardMetrics.horizontalOuterInset),
-            stackView.topAnchor.constraint(equalTo: keyboardContentView.topAnchor, constant: KeyboardMetrics.verticalOuterInset),
-            stackView.bottomAnchor.constraint(equalTo: keyboardContentView.bottomAnchor, constant: -KeyboardMetrics.verticalOuterInset)
+            stackView.topAnchor.constraint(equalTo: keyboardContentView.topAnchor, constant: KeyboardMetrics.topOuterInset),
+            stackView.bottomAnchor.constraint(equalTo: keyboardContentView.bottomAnchor, constant: -KeyboardMetrics.bottomOuterInset)
         ])
 
         if isNumberPad {
@@ -2190,7 +2267,7 @@ class KeyboardViewController: UIInputViewController {
         button.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
         button.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
         button.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
-        button.titleLabel?.font = .systemFont(ofSize: 18)
+        button.titleLabel?.font = .systemFont(ofSize: KeyboardMetrics.symbolKeyFontSize)
         button.accessibilityLabel = "다음 키보드"
         button.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         return button
@@ -2211,7 +2288,15 @@ class KeyboardViewController: UIInputViewController {
         button.layer.shadowOffset = KeyboardMetrics.keyShadowOffset
         button.layer.shadowOpacity = KeyboardMetrics.keyShadowOpacity
         button.layer.shadowRadius = KeyboardMetrics.keyShadowRadius
-        button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
+        let fontSize: CGFloat
+        switch button.keyType {
+        case .backspace, .switchKeyPad, .function:
+            fontSize = KeyboardMetrics.symbolKeyFontSize
+        case .character, .space, .shift, .custom(_):
+            fontSize = KeyboardMetrics.primaryKeyFontSize
+        }
+
+        button.titleLabel?.font = UIFont.systemFont(ofSize: fontSize)
         button.titleLabel?.adjustsFontSizeToFitWidth = true
         button.titleLabel?.minimumScaleFactor = 0.35
         button.titleLabel?.lineBreakMode = .byClipping
@@ -2219,12 +2304,14 @@ class KeyboardViewController: UIInputViewController {
 
     
     @objc func handleReturn() {
+        applyPendingDocumentStateRebaseIfNeeded()
         resetComposingState()
         textDocumentProxy.insertText("\n")
         saveCurrentCursorPosition()
     }
 
     @objc func handleSpaceInput() {
+        applyPendingDocumentStateRebaseIfNeeded()
         resetComposingState()
         textDocumentProxy.insertText(" ")
         saveCurrentCursorPosition()
@@ -2251,6 +2338,8 @@ class KeyboardViewController: UIInputViewController {
     }
 
     func processInput(_ input: String) {
+        applyPendingDocumentStateRebaseIfNeeded()
+
         if isFunctionMode {
             if let number = Int(input) {
                 functionCount = functionCount * 10 + number
@@ -2316,6 +2405,7 @@ class KeyboardViewController: UIInputViewController {
 
     func processLiteralInput(_ input: String) {
         guard !input.isEmpty else { return }
+        applyPendingDocumentStateRebaseIfNeeded()
 
         if isFunctionMode {
             if let number = Int(input) {
@@ -2344,6 +2434,8 @@ class KeyboardViewController: UIInputViewController {
 
 
     func deleteBackward() {
+        applyPendingDocumentStateRebaseIfNeeded()
+
         if applyHangulCompositionBackspace() {
             saveCurrentCursorPosition()
             return
@@ -2398,6 +2490,7 @@ class KeyboardViewController: UIInputViewController {
         saveCurrentCursorPosition()
     }
     func deleteAllText() {
+        applyPendingDocumentStateRebaseIfNeeded()
         resetComposingState()
         if let documentContext = textDocumentProxy.documentContextBeforeInput {
             for _ in documentContext {
@@ -2406,6 +2499,7 @@ class KeyboardViewController: UIInputViewController {
         }
     }
     func deleteWord() {
+        applyPendingDocumentStateRebaseIfNeeded()
         guard let documentContext = textDocumentProxy.documentContextBeforeInput, !documentContext.isEmpty else {
             return
         }
@@ -2440,6 +2534,7 @@ class KeyboardViewController: UIInputViewController {
 
     
         func deleteLine() {
+            applyPendingDocumentStateRebaseIfNeeded()
             resetComposingState()
             if let documentContext = textDocumentProxy.documentContextBeforeInput {
                 let lines = documentContext.split(separator: "\n")

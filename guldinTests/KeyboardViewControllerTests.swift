@@ -163,7 +163,7 @@ final class KeyboardViewControllerTests: XCTestCase {
         let stackView = try keyboardStackView(in: controller)
         let contentView = try keyboardContentView(in: controller)
         let shiftButton = try key(withKeyType: .shift, in: stackView)
-        let returnButton = try button(withTitle: "return", in: stackView)
+        let returnButton = try button(withTitle: "↵", in: stackView)
 
         assertEqualColor(controller.view.backgroundColor, .clear)
         assertEqualColor(contentView.backgroundColor, .clear)
@@ -184,8 +184,8 @@ final class KeyboardViewControllerTests: XCTestCase {
         let alphabetCommand = try key(withKeyType: .switchKeyPad, in: alphabetStackView)
         let hangulSpace = try key(withKeyType: .space, in: hangulStackView)
         let alphabetSpace = try key(withKeyType: .space, in: alphabetStackView)
-        let hangulReturn = try button(withTitle: "return", in: hangulStackView)
-        let alphabetReturn = try button(withTitle: "return", in: alphabetStackView)
+        let hangulReturn = try button(withTitle: "↵", in: hangulStackView)
+        let alphabetReturn = try button(withTitle: "↵", in: alphabetStackView)
 
         XCTAssertEqual(frame(of: hangulCommand, in: hangulStackView).width, frame(of: alphabetCommand, in: alphabetStackView).width, accuracy: 0.5)
         XCTAssertEqual(frame(of: hangulSpace, in: hangulStackView).width, frame(of: alphabetSpace, in: alphabetStackView).width, accuracy: 0.5)
@@ -286,13 +286,31 @@ final class KeyboardViewControllerTests: XCTestCase {
         XCTAssertEqual(keyboardHeightConstraintCount(in: controller), 1)
     }
 
-    func testKeyboardContentViewFillsHostViewWhenHostViewIsTallerThanKeyboard() throws {
+    func testKeyboardPresentationDisablesInputViewSelfSizing() {
+        let controller = makeController()
+
+        XCTAssertEqual(controller.inputView?.allowsSelfSizing, false)
+    }
+
+    func testKeyboardContentViewBottomPinsWhenHostViewIsTallerThanKeyboard() throws {
         let controller = makeController()
         let contentView = try keyboardContentView(in: controller)
 
-        XCTAssertEqual(contentView.frame.minY, controller.view.bounds.minY, accuracy: 0.5)
         XCTAssertEqual(contentView.frame.maxY, controller.view.bounds.maxY, accuracy: 0.5)
-        XCTAssertEqual(contentView.frame.height, controller.view.bounds.height, accuracy: 0.5)
+        XCTAssertEqual(contentView.frame.height, 240, accuracy: 0.5)
+        XCTAssertEqual(contentView.frame.minY, controller.view.bounds.maxY - 240, accuracy: 0.5)
+    }
+
+    func testKeyboardContentViewBottomPinsWhenHostViewIsOversized() throws {
+        let controller = makeController()
+        controller.view.frame = CGRect(x: 0, y: 0, width: 390, height: 444)
+        controller.viewDidLayoutSubviews()
+        controller.view.layoutIfNeeded()
+        let contentView = try keyboardContentView(in: controller)
+
+        XCTAssertEqual(contentView.frame.height, 240, accuracy: 0.5)
+        XCTAssertEqual(contentView.frame.maxY, controller.view.bounds.maxY, accuracy: 0.5)
+        XCTAssertEqual(contentView.frame.minY, controller.view.bounds.maxY - 240, accuracy: 0.5)
     }
 
     func testViewWillDisappearResetsTransientKeyboardState() throws {
@@ -326,6 +344,20 @@ final class KeyboardViewControllerTests: XCTestCase {
         controller.viewWillAppear(false)
 
         assertEqualColor(key.backgroundColor, defaultColor)
+    }
+
+    func testInitialAndForegroundLayoutsUseSameContentHeight() throws {
+        let controller = makeController()
+        let initialContentView = try keyboardContentView(in: controller)
+        let initialFrame = initialContentView.frame
+
+        NotificationCenter.default.post(name: .NSExtensionHostDidBecomeActive, object: nil)
+        controller.view.layoutIfNeeded()
+
+        let updatedContentView = try keyboardContentView(in: controller)
+        XCTAssertEqual(updatedContentView.frame.height, initialFrame.height, accuracy: 0.5)
+        XCTAssertEqual(updatedContentView.frame.minY, initialFrame.minY, accuracy: 0.5)
+        XCTAssertEqual(updatedContentView.frame.maxY, initialFrame.maxY, accuracy: 0.5)
     }
 
     private func makeController(
@@ -521,8 +553,8 @@ final class KeyboardViewControllerTests: XCTestCase {
     private func expectedKeyboardSystemKeyColor() -> UIColor {
         UIColor { traitCollection in
             traitCollection.userInterfaceStyle == .dark
-                ? UIColor(red: 91 / 255, green: 95 / 255, blue: 102 / 255, alpha: 1)
-                : UIColor(red: 173 / 255, green: 179 / 255, blue: 190 / 255, alpha: 1)
+                ? UIColor(red: 95 / 255, green: 99 / 255, blue: 106 / 255, alpha: 0.96)
+                : UIColor(red: 170 / 255, green: 176 / 255, blue: 187 / 255, alpha: 0.96)
         }
     }
 }
